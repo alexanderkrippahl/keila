@@ -239,4 +239,24 @@ defmodule KeilaWeb.CampaignAttachmentsTest do
     refute conn.resp_body =~ attachment.storage_key
     assert get(build_conn(), "/attachments/#{attachment.storage_key}").status == 404
   end
+
+  test "the attachment section and validation messages are translated into German", ctx do
+    ctx.conn.assigns.current_user
+    |> Ecto.Changeset.change(locale: "de")
+    |> Keila.Repo.update!()
+
+    {:ok, view, _} = editor(ctx)
+    assert has_element?(view, "#attachments-heading", "Anhänge")
+    assert has_element?(view, "#attachment-upload-form button", "Anhänge hochladen")
+
+    upload =
+      file_input(view, "#attachment-upload-form", :attachments, [
+        %{name: "fake.pdf", content: "Not a PDF", type: "application/pdf"}
+      ])
+
+    render_upload(upload, "fake.pdf")
+
+    assert view |> form("#attachment-upload-form") |> render_submit() =~
+             "Es sind nur PDF-Dateien mit gültigem PDF-Inhalt erlaubt."
+  end
 end

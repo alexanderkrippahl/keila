@@ -3835,3 +3835,99 @@ msgstr "Sendekontingent überprüfen"
 #, elixir-autogen, elixir-format
 msgid "Your email quota is not sufficient for sending this campaign."
 msgstr "Dein E-Mail-Kontingent reicht für den Versand dieser Kampagne nicht aus."
+
+#: lib/keila_web/live/campaign_edit_live.ex:350
+#, elixir-autogen, elixir-format
+msgid "An attachment is unavailable. No preview emails were sent."
+msgstr "Ein Anhang ist nicht verfügbar. Es wurden keine Test-E-Mails versendet."
+
+#: lib/keila_web/templates/campaign/_attachments.html.heex:3
+#, elixir-autogen, elixir-format
+msgid "Attachments"
+msgstr "Anhänge"
+
+#: lib/keila_web/templates/campaign/_attachments.html.heex:4
+#, elixir-autogen, elixir-format
+msgid "No attachments."
+msgstr "Keine Anhänge."
+
+#: lib/keila_web/templates/campaign/_attachments.html.heex:21
+#, elixir-autogen, elixir-format
+msgid "Remove %{filename}"
+msgstr "%{filename} entfernen"
+
+#: lib/keila_web/templates/campaign/_attachments.html.heex:33
+#, elixir-autogen, elixir-format
+msgid "PDF only. Up to %{count} files, %{file_size} per file and %{total_size} in total."
+msgstr "Nur PDF-Dateien. Höchstens %{count} Dateien, %{file_size} pro Datei und %{total_size} insgesamt."
+
+#: lib/keila_web/templates/campaign/_attachments.html.heex:38
+#, elixir-autogen, elixir-format
+msgid "Attachments are saved immediately."
+msgstr "Anhänge werden sofort gespeichert."
+
+#: lib/keila_web/templates/campaign/_attachments.html.heex:47
+#, elixir-autogen, elixir-format
+msgid "Choose PDF files"
+msgstr "PDF-Dateien auswählen"
+
+#: lib/keila_web/templates/campaign/_attachments.html.heex:85
+#, elixir-autogen, elixir-format
+msgid "Upload attachments"
+msgstr "Anhänge hochladen"
+
+#: lib/keila_web/templates/campaign/_attachments.html.heex:90
+#: lib/keila_web/views/campaign_view.ex:36
+#, elixir-autogen, elixir-format
+msgid "Attachments cannot be changed after scheduling or sending."
+msgstr "Anhänge können nach der Versandplanung oder dem Versand nicht mehr geändert werden."
+
+#: lib/keila_web/views/campaign_view.ex:15
+#, elixir-autogen, elixir-format
+msgid "Only PDF files with valid PDF content are allowed."
+msgstr "Es sind nur PDF-Dateien mit gültigem PDF-Inhalt erlaubt."
+
+#: lib/keila_web/views/campaign_view.ex:19
+#, elixir-autogen, elixir-format
+msgid "Each attachment must be no larger than %{size}."
+msgstr "Jeder Anhang darf höchstens %{size} groß sein."
+
+#: lib/keila_web/views/campaign_view.ex:25
+#, elixir-autogen, elixir-format
+msgid "A campaign can have at most %{count} attachments."
+msgstr "Eine Kampagne darf höchstens %{count} Anhänge enthalten."
+
+#: lib/keila_web/views/campaign_view.ex:31
+#, elixir-autogen, elixir-format
+msgid "Attachments must not exceed %{size} in total."
+msgstr "Alle Anhänge zusammen dürfen höchstens %{size} groß sein."
+
+#: lib/keila_web/views/campaign_view.ex:39
+#, elixir-autogen, elixir-format
+msgid "This filename is invalid or too long."
+msgstr "Dieser Dateiname ist ungültig oder zu lang."
+
+#: lib/keila_web/views/campaign_view.ex:41
+#, elixir-autogen, elixir-format
+msgid "This attachment no longer exists."
+msgstr "Dieser Anhang ist nicht mehr vorhanden."
+
+#: lib/keila_web/views/campaign_view.ex:44
+#, elixir-autogen, elixir-format
+msgid "Please wait for the uploads to finish."
+msgstr "Bitte warte, bis die Dateien vollständig hochgeladen sind."
+
+#: lib/keila_web/views/campaign_view.ex:47
+#, elixir-autogen, elixir-format
+msgid "Could not update attachments. Please try again or contact your administrator."
+msgstr "Die Anhänge konnten nicht geändert werden. Bitte versuche es erneut oder wende dich an deinen Administrator."
+
+#: lib/keila_web/templates/campaign/clone.html.heex:26
+#, elixir-autogen, elixir-format
+msgid "Could not copy the campaign attachments. Please check that all files are available."
+msgstr "Die Kampagnen-Anhänge konnten nicht kopiert werden. Bitte prüfe, ob alle Dateien verfügbar sind."
+
+#: lib/keila_web/controllers/campaign_controller.ex:292
+#, elixir-autogen, elixir-format
+msgid "Could not delete the campaign attachments. No campaigns were deleted."
+msgstr "Die Kampagnen-Anhänge konnten nicht gelöscht werden. Es wurden keine Kampagnen gelöscht."
