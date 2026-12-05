@@ -1,6 +1,14 @@
 import Config
 require Logger
 require Keila
+
+# Campaign attachments are private and independent of publicly served uploads.
+attachments_dir =
+  System.get_env("ATTACHMENTS_DIR") ||
+    if config_env() in [:dev, :test],
+      do: Path.join(System.tmp_dir!(), "keila-attachments-#{config_env()}")
+
+config :keila, Keila.Mailings.Attachments, dir: attachments_dir
 :ok = Application.ensure_started(:logger)
 {:ok, _} = Application.ensure_all_started(:tls_certificate_check)
 
