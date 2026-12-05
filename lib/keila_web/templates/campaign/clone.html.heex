@@ -21,6 +21,11 @@
     class="max-w-md flex flex-col gap-4"
   >
     <div class="form-row">
+      <p :if={@changeset.errors[:base]} role="alert" class="text-red-300">
+        {gettext(
+          "Could not copy the campaign attachments. Please check that all files are available."
+        )}
+      </p>
       {label(f, :subject, gettext("Subject"))}
       <%= with_validation(f, :subject) do %>
         {text_input(f, :subject,

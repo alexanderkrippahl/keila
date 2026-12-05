@@ -5,6 +5,7 @@ defmodule KeilaWeb.CampaignEditLive do
 
   alias Keila.Accounts
   alias Keila.Mailings
+  alias Keila.Mailings.Attachments
 
   @impl true
   def mount(_params, session, socket) do
@@ -31,6 +32,14 @@ defmodule KeilaWeb.CampaignEditLive do
       |> assign(:subscription_required, false)
       |> assign(:onboarding_required, false)
       |> assign(:send_preview_error, nil)
+      |> assign(:attachment_error, nil)
+      |> assign(:attachment_limits, Attachments.limits())
+      |> put_attachments()
+      |> allow_upload(:attachments,
+        accept: ~w(.pdf),
+        max_entries: Attachments.limits()[:max_count],
+        max_file_size: Attachments.limits()[:max_file_size]
+      )
       |> put_recipient_count()
 
     {:ok, socket}
@@ -162,6 +171,61 @@ defmodule KeilaWeb.CampaignEditLive do
      |> assign(:onboarding_required, false)}
   end
 
+  def handle_event("validate-attachments", _params, socket) do
+    {:noreply, socket |> assign(:attachment_error, nil) |> put_attachments()}
+  end
+
+  def handle_event("cancel-attachment-upload", %{"ref" => ref}, socket) do
+    {:noreply, cancel_upload(socket, :attachments, ref)}
+  end
+
+  def handle_event("upload-attachments", _params, socket) do
+    socket = put_attachments(socket)
+    {_complete, in_progress} = uploaded_entries(socket, :attachments)
+
+    cond do
+      not socket.assigns.attachments_editable? ->
+        {:noreply, put_attachment_error(socket, :campaign_locked)}
+
+      in_progress != [] ->
+        {:noreply, put_attachment_error(socket, :upload_in_progress)}
+
+      true ->
+        results =
+          consume_uploaded_entries(socket, :attachments, fn %{path: path}, entry ->
+            result =
+              Attachments.add_attachment(socket.assigns.campaign.id, path, entry.client_name)
+
+            {:ok, result}
+          end)
+
+        error =
+          Enum.find_value(results, fn
+            {:error, reason} -> reason
+            {:ok, _attachment} -> nil
+          end)
+
+        {:noreply, socket |> put_attachment_error(error) |> put_attachments()}
+    end
+  end
+
+  def handle_event("remove-attachment", %{"id" => id}, socket) do
+    result =
+      if Enum.any?(socket.assigns.campaign_attachments, &(&1.id == id)) do
+        Attachments.remove_attachment(socket.assigns.campaign.id, id)
+      else
+        {:error, :not_found}
+      end
+
+    error =
+      case result do
+        :ok -> nil
+        {:error, reason} -> reason
+      end
+
+    {:noreply, socket |> put_attachment_error(error) |> put_attachments()}
+  end
+
   # Content changed by the email editor component (e.g. merged template slots).
   @impl true
   def handle_info({:email_editor, params}, socket) do
@@ -195,6 +259,20 @@ defmodule KeilaWeb.CampaignEditLive do
       n when n > 5 -> {:error, gettext("Please enter no more than five addresses.")}
       _ -> {:ok, contacts}
     end
+  end
+
+  defp put_attachments(socket) do
+    campaign = Mailings.get_campaign(socket.assigns.campaign.id)
+
+    socket
+    |> assign(:campaign_attachments, Attachments.list_attachments(socket.assigns.campaign.id))
+    |> assign(:attachments_editable?, Attachments.editable?(campaign))
+  end
+
+  defp put_attachment_error(socket, nil), do: assign(socket, :attachment_error, nil)
+
+  defp put_attachment_error(socket, reason) do
+    assign(socket, :attachment_error, KeilaWeb.CampaignView.attachment_error_message(reason))
   end
 
   defp get_preview_campaign(socket) do

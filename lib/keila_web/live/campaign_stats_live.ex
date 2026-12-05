@@ -22,6 +22,9 @@ defmodule KeilaWeb.CampaignStatsLive do
     socket =
       socket
       |> assign(:campaign, campaign)
+      |> assign(:campaign_attachments, Mailings.Attachments.list_attachments(campaign.id))
+      |> assign(:attachments_editable?, false)
+      |> assign(:attachment_error, nil)
       |> assign(:current_project, project)
       |> assign(:stats, stats)
       |> assign(:chart_datasets, chart_datasets(stats))

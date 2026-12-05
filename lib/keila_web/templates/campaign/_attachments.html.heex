@@ -1,0 +1,94 @@
+<section id="campaign-attachments" class="container pb-8" aria-labelledby="attachments-heading">
+  <div class="bg-gray-900 rounded-lg p-6 flex flex-col gap-4">
+    <h2 id="attachments-heading" class="text-xl font-bold">{gettext("Attachments")}</h2>
+    <p :if={@campaign_attachments == []} class="text-gray-300">{gettext("No attachments.")}</p>
+    <ul class="divide-y divide-gray-700">
+      <li
+        :for={attachment <- @campaign_attachments}
+        id={"attachment-#{attachment.id}"}
+        class="flex items-center justify-between gap-4 py-3"
+      >
+        <div class="min-w-0">
+          <span class="break-all">{attachment.filename}</span>
+          <span class="block text-sm text-gray-300">{attachment_size(attachment.size)}</span>
+        </div>
+        <button
+          :if={@attachments_editable?}
+          type="button"
+          class="button button--text"
+          phx-click="remove-attachment"
+          phx-value-id={attachment.id}
+          aria-label={gettext("Remove %{filename}", filename: attachment.filename)}
+        >
+          {gettext("Remove")}
+        </button>
+      </li>
+    </ul>
+
+    <p :if={@attachment_error} role="alert" class="text-red-300">{@attachment_error}</p>
+
+    <%= if @attachments_editable? do %>
+      <p class="text-sm text-gray-300">
+        {gettext(
+          "PDF only. Up to %{count} files, %{file_size} per file and %{total_size} in total.",
+          count: @attachment_limits[:max_count],
+          file_size: attachment_size(@attachment_limits[:max_file_size]),
+          total_size: attachment_size(@attachment_limits[:max_total_size])
+        )}
+        {gettext("Attachments are saved immediately.")}
+      </p>
+      <form
+        id="attachment-upload-form"
+        phx-change="validate-attachments"
+        phx-submit="upload-attachments"
+        class="flex flex-col items-start gap-4"
+        phx-drop-target={@uploads.attachments.ref}
+      >
+        <label for={@uploads.attachments.ref}>{gettext("Choose PDF files")}</label>
+        <.live_file_input
+          upload={@uploads.attachments}
+          class="max-w-full"
+          disabled={length(@campaign_attachments) >= @attachment_limits[:max_count]}
+        />
+        <p :for={error <- upload_errors(@uploads.attachments)} role="alert" class="text-red-300">
+          {attachment_error_message(error)}
+        </p>
+        <ul class="w-full flex flex-col gap-2">
+          <li
+            :for={entry <- @uploads.attachments.entries}
+            class="flex flex-wrap items-center gap-3"
+          >
+            <span class="break-all">{entry.client_name}</span>
+            <progress value={entry.progress} max="100" aria-label={entry.client_name} />
+            <button
+              type="button"
+              class="button button--text"
+              phx-click="cancel-attachment-upload"
+              phx-value-ref={entry.ref}
+            >
+              {gettext("Cancel")}
+            </button>
+            <p
+              :for={error <- upload_errors(@uploads.attachments, entry)}
+              role="alert"
+              class="text-red-300 w-full"
+            >
+              {attachment_error_message(error)}
+            </p>
+          </li>
+        </ul>
+        <button
+          type="submit"
+          class="button button--cta"
+          disabled={@uploads.attachments.entries == [] or @uploads.attachments.errors != []}
+        >
+          {gettext("Upload attachments")}
+        </button>
+      </form>
+    <% else %>
+      <p class="text-sm text-gray-300">
+        {gettext("Attachments cannot be changed after scheduling or sending.")}
+      </p>
+    <% end %>
+  </div>
+</section>

@@ -280,7 +280,18 @@ defmodule KeilaWeb.CampaignController do
         render_delete_confirmation(conn, ids)
 
       _ ->
-        :ok = Mailings.delete_project_campaigns(current_project(conn).id, ids)
+        conn =
+          case Mailings.delete_project_campaigns(current_project(conn).id, ids) do
+            :ok ->
+              conn
+
+            {:error, _reason} ->
+              put_flash(
+                conn,
+                :error,
+                gettext("Could not delete the campaign attachments. No campaigns were deleted.")
+              )
+          end
 
         redirect(conn, to: Routes.campaign_path(conn, :index, current_project(conn).id))
     end

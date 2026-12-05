@@ -40,6 +40,8 @@
   </div>
 </div>
 
+{render("_attachments.html", assigns)}
+
 <%= if @stats.status != :sent do %>
   <div class="container mb-12">
     <%= case @stats.status do %>
