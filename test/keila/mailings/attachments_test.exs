@@ -1,6 +1,7 @@
 defmodule Keila.Mailings.AttachmentsTest do
   use Keila.DataCase, async: false
   alias Keila.Mailings.{Attachments, CampaignAttachment}
+  alias Keila.Mailings
   @moduletag :tmp_dir
   @pdf "%PDF-1.7\n%%EOF\n"
 
@@ -196,5 +197,57 @@ defmodule Keila.Mailings.AttachmentsTest do
 
     assert File.read!(Path.join(ctx.dir, attachment.storage_key)) == @pdf
     assert Repo.get(CampaignAttachment, attachment.id)
+  end
+
+  test "cloning a sent campaign copies its attachments and deletion leaves the clone intact",
+       ctx do
+    {:ok, source} = Attachments.add_attachment(ctx.campaign.id, ctx.path, "one.pdf")
+    ctx.campaign |> change(sent_at: DateTime.utc_now(:second)) |> Repo.update!()
+    assert {:ok, clone} = Mailings.clone_campaign(ctx.campaign.id, %{"subject" => "Clone"})
+    assert clone.subject == "Clone"
+    assert is_nil(clone.sent_at)
+    assert [copy] = Attachments.list_attachments(clone.id)
+    refute copy.storage_key == source.storage_key
+    assert :ok = Mailings.delete_campaign(ctx.campaign.id)
+    refute Repo.get(CampaignAttachment, source.id)
+    refute File.exists?(Path.join(ctx.dir, source.storage_key))
+    assert File.read!(Path.join(ctx.dir, copy.storage_key)) == @pdf
+    assert :ok = Mailings.delete_campaign(ctx.campaign.id)
+  end
+
+  test "cloning with a missing file leaves no incomplete campaign", ctx do
+    {:ok, _} = Attachments.add_attachment(ctx.campaign.id, ctx.path, "one.pdf")
+    {:ok, second} = Attachments.add_attachment(ctx.campaign.id, ctx.path, "two.pdf")
+    File.rm!(Path.join(ctx.dir, second.storage_key))
+
+    ExUnit.CaptureLog.capture_log(fn ->
+      assert {:error, %Ecto.Changeset{} = changeset} = Mailings.clone_campaign(ctx.campaign.id)
+      assert changeset.errors[:base]
+    end)
+
+    assert [campaign] = Mailings.get_project_campaigns(ctx.project.id)
+    assert campaign.id == ctx.campaign.id
+    assert length(File.ls!(ctx.dir)) == 1
+  end
+
+  test "bulk deletion only removes attachments belonging to the selected project", ctx do
+    other_project = insert!(:project, group_id: ctx.project.group_id)
+    other = insert!(:mailings_campaign, project_id: other_project.id)
+    {:ok, first} = Attachments.add_attachment(ctx.campaign.id, ctx.path, "one.pdf")
+    {:ok, second} = Attachments.add_attachment(other.id, ctx.path, "two.pdf")
+    assert :ok = Mailings.delete_project_campaigns(ctx.project.id, [ctx.campaign.id, other.id])
+    refute Repo.get(CampaignAttachment, first.id)
+    refute File.exists?(Path.join(ctx.dir, first.storage_key))
+    assert Repo.get(CampaignAttachment, second.id)
+    assert File.exists?(Path.join(ctx.dir, second.storage_key))
+  end
+
+  test "storage errors preserve a campaign and its records on deletion", ctx do
+    {:ok, attachment} = Attachments.add_attachment(ctx.campaign.id, ctx.path, "one.pdf")
+    Application.put_env(:keila, Attachments, dir: nil)
+    assert {:error, :storage_unavailable} = Mailings.delete_campaign(ctx.campaign.id)
+    assert Mailings.get_campaign(ctx.campaign.id)
+    assert Repo.get(CampaignAttachment, attachment.id)
+    assert File.exists?(Path.join(ctx.dir, attachment.storage_key))
   end
 end

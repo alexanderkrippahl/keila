@@ -94,10 +94,16 @@ defmodule Keila.Mailings.Attachments do
   def copy_attachments(from_campaign_id, to_campaign_id) do
     transaction(fn ->
       campaigns =
-        [from_campaign_id, to_campaign_id]
-        |> Enum.uniq()
-        |> Enum.sort()
-        |> Map.new(&{&1, lock_campaign!(&1)})
+        from(c in Campaign,
+          where: c.id in ^[from_campaign_id, to_campaign_id],
+          order_by: c.id,
+          lock: "FOR UPDATE"
+        )
+        |> Repo.all()
+        |> Map.new(&{&1.id, &1})
+
+      unless Map.has_key?(campaigns, from_campaign_id) and Map.has_key?(campaigns, to_campaign_id),
+        do: Repo.rollback(:not_found)
 
       destination = Map.fetch!(campaigns, to_campaign_id)
       ensure_editable!(destination)

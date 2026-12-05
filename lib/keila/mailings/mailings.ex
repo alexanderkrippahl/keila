@@ -4,6 +4,7 @@ defmodule Keila.Mailings do
   alias Keila.Project
   alias __MODULE__.{Sender, SenderAdapters, SharedSender, Campaign, Message, MessageActions}
   alias __MODULE__.{Renderer, TransactionalMessage}
+  alias __MODULE__.Attachments
   alias KeilaWeb.Router.Helpers, as: Routes
   require Logger
 
@@ -428,26 +429,42 @@ defmodule Keila.Mailings do
   @doc """
   Deletes given Campaign.
 
-  This function is idempotent and always returns `:ok`
+  This function is idempotent. File storage errors leave the campaign intact.
   """
-  @spec delete_campaign(Campaign.id()) :: :ok
+  @spec delete_campaign(Campaign.id()) :: :ok | {:error, term()}
   def delete_campaign(id) when is_id(id) do
     from(c in Campaign, where: c.id == ^id)
-    |> Repo.delete_all()
-
-    :ok
+    |> delete_campaigns()
   end
 
   @doc """
   Deletes Campaigns with given IDs but only if they belong to Project specified by `project_id`.
 
-  This function is idempotent and always returns `:ok`
+  This function is idempotent. File storage errors leave the campaigns intact.
   """
   def delete_project_campaigns(project_id, ids) when is_id(project_id) do
     from(c in Campaign, where: c.id in ^ids and c.project_id == ^project_id)
-    |> Repo.delete_all()
+    |> delete_campaigns()
+  end
 
-    :ok
+  defp delete_campaigns(query) do
+    Attachments.transaction(fn ->
+      from(c in query, order_by: c.id, lock: "FOR UPDATE", select: c.id)
+      |> Repo.all()
+      |> Enum.each(fn id ->
+        case Attachments.delete_all_for_campaign(id) do
+          :ok -> :ok
+          {:error, reason} -> Repo.rollback(reason)
+        end
+      end)
+
+      Repo.delete_all(query)
+      :ok
+    end)
+    |> case do
+      {:ok, :ok} -> :ok
+      error -> error
+    end
   end
 
   @doc """
@@ -471,13 +488,33 @@ defmodule Keila.Mailings do
       |> stringize_params()
       |> Map.merge(params["settings"] || %{})
 
-    campaign
-    |> Map.from_struct()
-    |> stringize_params()
-    |> Map.merge(params)
-    |> Map.put("settings", settings_params)
-    |> Campaign.creation_changeset()
-    |> Repo.insert()
+    changeset =
+      campaign
+      |> Map.from_struct()
+      |> stringize_params()
+      |> Map.merge(params)
+      |> Map.put("settings", settings_params)
+      |> Campaign.creation_changeset()
+
+    Attachments.transaction(fn ->
+      with {:ok, clone} <- Repo.insert(changeset),
+           {:ok, _attachments} <- Attachments.copy_attachments(campaign.id, clone.id) do
+        clone
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+    |> case do
+      {:error, %Changeset{}} = error ->
+        error
+
+      {:error, reason} ->
+        Logger.error("Could not copy attachments for campaign #{campaign.id}: #{inspect(reason)}")
+        {:error, Changeset.add_error(changeset, :base, "could not copy campaign attachments")}
+
+      success ->
+        success
+    end
   end
 
   @doc """
