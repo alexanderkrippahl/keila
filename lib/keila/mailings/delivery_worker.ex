@@ -57,7 +57,7 @@ defmodule Keila.Mailings.DeliveryWorker do
     |> put_cc(message.cc)
     |> put_bcc(message.bcc)
     |> put_headers(message)
-    |> then(fn email -> {:ok, email} end)
+    |> Keila.Mailings.Attachments.put_attachments(message.campaign_id)
   rescue
     _e in ArgumentError ->
       {:error, :invalid_contact}
