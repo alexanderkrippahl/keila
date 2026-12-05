@@ -1,6 +1,7 @@
 defmodule KeilaWeb.CampaignEditLive do
   use KeilaWeb, :live_view
   require Keila
+  require Logger
 
   alias Keila.Accounts
   alias Keila.Mailings
@@ -144,7 +145,7 @@ defmodule KeilaWeb.CampaignEditLive do
          :ok <- ensure_account_has_subscription(socket.assigns.account),
          :ok <- ensure_account_active(socket.assigns.account),
          :ok <- maybe_consume_preview_credits(socket.assigns.account, contacts),
-         _ <- send_previews(socket, contacts, campaign, sender) do
+         :ok <- send_previews(socket, contacts, campaign, sender) do
       {:noreply, socket |> push_event("preview-sent", %{})}
     else
       {:error, :subscription_required} -> {:noreply, assign(socket, :subscription_required, true)}
@@ -166,6 +167,12 @@ defmodule KeilaWeb.CampaignEditLive do
   def handle_info({:email_editor, params}, socket) do
     changeset = merged_changeset(socket, params)
     {:noreply, put_changesets(socket, changeset)}
+  end
+
+  # Preview delivery runs in tasks; consume their completion without remounting the editor.
+  def handle_info({ref, _result}, socket) when is_reference(ref) do
+    Process.demonitor(ref, [:flush])
+    {:noreply, socket}
   end
 
   defp get_preview_contacts(socket, raw_emails) do
@@ -254,6 +261,19 @@ defmodule KeilaWeb.CampaignEditLive do
   end
 
   defp send_previews(socket, contacts, %Mailings.Campaign{} = campaign, sender) do
+    # Read every attachment before starting any preview delivery.
+    case Mailings.Attachments.put_attachments(Swoosh.Email.new(), campaign.id) do
+      {:ok, email} ->
+        deliver_previews(socket, contacts, campaign, sender, email)
+        :ok
+
+      {:error, reason} ->
+        Logger.error("Campaign preview #{campaign.id}: #{inspect(reason)}")
+        {:error, gettext("An attachment is unavailable. No preview emails were sent.")}
+    end
+  end
+
+  defp deliver_previews(socket, contacts, %Mailings.Campaign{} = campaign, sender, email) do
     template = current_template(socket, campaign)
     subject = gettext("[Preview] %{subject}", subject: campaign.subject)
 
@@ -271,7 +291,7 @@ defmodule KeilaWeb.CampaignEditLive do
         output = Mailings.CampaignRenderer.render_preview(campaign, contact)
 
         if output.valid? do
-          Swoosh.Email.new()
+          email
           |> Swoosh.Email.to(contact.email)
           |> Swoosh.Email.subject(output.subject)
           |> Swoosh.Email.html_body(output.html_body)
