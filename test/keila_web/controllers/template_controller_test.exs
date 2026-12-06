@@ -69,6 +69,38 @@ defmodule KeilaWeb.TemplateControllerTest do
   end
 
   describe "LV /projects/:p_id/templates/:id" do
+    test "banner preview renders Liquid placeholders without parser errors on load and edits", %{
+      conn: conn
+    } do
+      {conn, project} = with_login_and_project(conn)
+
+      assigns = %{
+        "header_image_url" => "https://example.com/header.png",
+        "signature" => "[Abmelden]({{ unsubscribe_link }})"
+      }
+
+      template = insert!(:template, project_id: project.id, type: :hybrid, assigns: assigns)
+
+      {:ok, view, html} =
+        conn |> get(Routes.template_path(conn, :edit, project.id, template.id)) |> live()
+
+      assert_preview = fn html ->
+        preview =
+          html |> Floki.parse_document!() |> Floki.find("#html-preview-data") |> Floki.text()
+
+        refute preview =~ "Parsing error"
+        assert preview =~ "Hey there!"
+        refute preview =~ "{{ contact.first_name"
+      end
+
+      assert_preview.(html)
+
+      changed =
+        view |> element("#template") |> render_change(%{"template" => %{"assigns" => assigns}})
+
+      assert_preview.(changed)
+    end
+
     @tag :template_controller
     test "shows edit form", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)

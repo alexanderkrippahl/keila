@@ -77,6 +77,10 @@ defmodule KeilaWeb.TemplateEditLive do
 
     input =
       if HybridTemplate.header_image_url(template.assigns) do
+        # Resolve Liquid before Markdown can turn its quotes into typographic quotes.
+        {:ok, _text, sample_html} =
+          Renderer.LiquidRenderer.render_liquid_and_markdown(@default_markdown_body, %{})
+
         %{
           input
           | type: :block,
@@ -90,7 +94,7 @@ defmodule KeilaWeb.TemplateEditLive do
                     "level" => 1
                   }
                 },
-                %{"type" => "markdown", "data" => Earmark.as_html!(@default_markdown_body)}
+                %{"type" => "markdown", "data" => sample_html}
               ]
             }
         }
