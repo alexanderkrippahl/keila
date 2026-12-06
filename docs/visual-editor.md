@@ -46,5 +46,28 @@ image replacement, placeholder insertion and switching modes. The result area
 contains the saved and acknowledged documents for comparison. The production
 image build also compiles the real assets and templates.
 
+### Button and link editing regression
+
+The original content mode hid the entire inspector, including the button's only
+href trait. A dedicated content panel now remains visible in both modes. Button
+text/URL, normal link text/URL and image alt/URL changes update the actual models.
+It finishes active canvas editing before changing the model, and Save waits for
+these pending changes before serializing and requesting server acknowledgement.
+An invalid destination blocks Save instead of silently publishing an older URL.
+
+Run `checkButtonEditing(tab)` from `assets/test/visual-editor-buttons.cua.js` in
+the CUA browser runtime against the harness. It edits a button in content mode
+while the canvas rich-text editor is active, saves immediately, checks both
+representations and the acknowledgement, then reopens and checks the fields.
+The old version fails because Button-Text/Zieladresse controls are unavailable.
+Download the harness fixture using its test-fixture link. The captured fixture
+in `test/fixtures/visual-editor-buttons.json` also goes through the real LiveView
+save and Liquid/MRML renderer in `visual_editor_test.exs`, checking the final HTML
+button text and destination, including ampersands in both.
+
+Also verified in the browser: undo/redo of URLs, mailto links, automatic https for
+bare domains, rejection of javascript URLs, normal text-link editing and the
+native image dialog. Production data and existing campaign bodies are unchanged.
+
 Prototype evidence: branch `prototype/visual-newsletter-editor`, commit
 `c36a2ca`. Only validated decisions were transferred into the integration.

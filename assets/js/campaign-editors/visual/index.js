@@ -1,6 +1,7 @@
 import grapesjs from "grapesjs"
 import mjmlModule from "grapesjs-mjml"
 import de from "grapesjs/locale/de.js"
+import ContentPanel from "./content-panel"
 
 const mjmlPlugin = mjmlModule.default || mjmlModule
 const FORMAT = "keila-visual-v1"
@@ -76,6 +77,7 @@ export default class VisualEditor {
     })
     const editor = this.editor
     editor.on("load", () => {
+      this.contentPanel = new ContentPanel(this)
       this.addBlocks()
       this.addTextActions()
       this.setMode("content")
@@ -83,14 +85,17 @@ export default class VisualEditor {
       this.loading = false
       this.ready = true
       this.serialize()
-      this.message("Text doppelklicken zum Bearbeiten")
+      this.message("Text doppelklicken · Buttons und Bilder anklicken und rechts bearbeiten")
     })
     editor.on("update", () => this.changed())
     editor.on("component:add", () => {
       if (!this.loading && this.mode === "content") this.applyLocks()
     })
     editor.on("component:selected", component => {
-      this.el.querySelector("[data-selection]").textContent = component.getName()
+      this.contentPanel?.select(component)
+    })
+    editor.on("component:deselected", () => {
+      if (!editor.getSelected()) this.contentPanel?.select(null)
     })
     editor.on("rte:enable", (view) => {
       this.textView = view
@@ -111,7 +116,7 @@ export default class VisualEditor {
     const blocks = [
       ["text", "Text", text("Hier steht dein Text.")],
       ["image", "Bild", '<mj-image alt="Bild" />'],
-      ["button", "Button", '<mj-button background-color="#059669" href="https://">Mehr erfahren</mj-button>'],
+      ["button", "Button", '<mj-button background-color="#059669">Mehr erfahren</mj-button>'],
       ["space", "Abstand", '<mj-spacer height="24px" />'],
       ["divider", "Trennlinie", '<mj-divider border-color="#d1d5db" border-width="1px" />'],
       ["one", "Einspaltig", `<mj-section background-color="#ffffff"><mj-column>${text("Neuer Abschnitt")}</mj-column></mj-section>`],
@@ -163,7 +168,7 @@ export default class VisualEditor {
     this.mode = mode
     this.el.dataset.mode = mode
     this.applyLocks()
-    this.editor.select(null)
+    this.contentPanel?.select(this.editor.getSelected())
     this.el.querySelectorAll("button[data-mode]").forEach(button => {
       button.classList.toggle("button--cta", button.dataset.mode === mode)
       button.setAttribute("aria-pressed", String(button.dataset.mode === mode))
@@ -194,6 +199,7 @@ export default class VisualEditor {
     clearTimeout(this.timer)
     this.queue = this.queue.catch(() => {}).then(async () => {
       if (!this.ready || this.destroyed) throw new Error("Der Editor ist noch nicht bereit.")
+      await this.contentPanel?.flush()
       const view = this.textView
       if (view?.rteEnabled) {
         if (finishEditing) await view.disableEditing()

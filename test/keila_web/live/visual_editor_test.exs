@@ -118,4 +118,30 @@ defmodule KeilaWeb.VisualEditorTest do
     |> get(Routes.campaign_path(ctx.conn, :edit, ctx.project.id, ctx.campaign.id))
     |> live()
   end
+
+  test "edited button destination survives saving and production rendering", ctx do
+    fixture =
+      File.read!(Path.expand("../../fixtures/visual-editor-buttons.json", __DIR__))
+      |> Jason.decode!()
+
+    {:ok, view, _} = editor(ctx)
+    render_hook(view, "visual-editor-update", fixture)
+    view |> form("#campaign") |> render_submit(%{"campaign" => fixture})
+    campaign = Mailings.get_campaign(ctx.campaign.id)
+    assert campaign.json_body["format"] == "keila-visual-v1"
+
+    output = Mailings.CampaignRenderer.render_preview(%{campaign | template: nil, sender: nil})
+    assert output.valid?, inspect(output.errors)
+
+    button =
+      output.html_body
+      |> Floki.parse_document!()
+      |> Floki.find("a")
+      |> Enum.find(&(Floki.text(&1) == "Anmeldung & Rückfragen"))
+
+    assert button
+
+    assert Floki.attribute(button, "href") ==
+             ["https://lichtamstein.de/gaesteabend?termin=1&quelle=newsletter"]
+  end
 end

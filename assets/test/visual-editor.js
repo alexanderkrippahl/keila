@@ -20,6 +20,10 @@ document.querySelector('#campaign').addEventListener('submit',event=>{
   saved=Object.fromEntries(new FormData(event.target))
   document.querySelector('#result').textContent=JSON.stringify({saved,acknowledged},null,2)
   document.querySelector('#reopen').disabled=false
+  const download=document.querySelector('#download-fixture')
+  if(download.href.startsWith('blob:')) URL.revokeObjectURL(download.href)
+  download.href=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:'application/json'}))
+  download.hidden=false
 })
 document.querySelector('#reopen').onclick=()=>open(saved)
 document.querySelector('[data-dialog-for=image]').addEventListener('x-show',event=>{
