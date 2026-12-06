@@ -50,6 +50,7 @@ defmodule Keila.Mailings.DeliveryWorker do
 
   defp email_from_message(message) do
     Swoosh.Email.new()
+    |> Swoosh.Email.put_private(:keila_contact_id, message.contact_id)
     |> Swoosh.Email.to({message.recipient_name, message.recipient_email})
     |> Swoosh.Email.subject(message.subject)
     |> Swoosh.Email.text_body(message.text_body)
@@ -157,6 +158,11 @@ defmodule Keila.Mailings.DeliveryWorker do
   end
 
   # Invalid contact (e.g. unsubscribed or deleted)
+  defp handle_result({:error, :communication_blocked}, message) do
+    set_message_failed(message)
+    {:cancel, :communication_blocked}
+  end
+
   defp handle_result({:error, :invalid_contact}, message) do
     Repo.transaction(fn ->
       message

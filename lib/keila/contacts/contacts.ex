@@ -227,6 +227,8 @@ defmodule Keila.Contacts do
       |> Repo.stream()
       |> Stream.chunk_every(5000)
       |> Enum.each(fn ids ->
+        Keila.Contacts.CommunicationSuppression.preserve_before_delete(project_id, ids)
+
         from(c in Contact, where: c.id in ^ids)
         |> Repo.delete_all()
       end)
@@ -455,7 +457,7 @@ defmodule Keila.Contacts do
   @spec update_contact_status(Contact.id(), atom()) :: Contact.t() | nil
   def update_contact_status(contact_id, status) do
     with %Contact{} = contact <- get_contact(contact_id) do
-      contact |> change(%{status: status}) |> Repo.update!()
+      contact |> Contact.update_status_changeset(%{status: status}) |> Repo.update!()
     end
   end
 

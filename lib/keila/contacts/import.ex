@@ -172,6 +172,7 @@ defmodule Keila.Contacts.Import do
       maybe_pre_set_external_id(changeset, project_id, external_id)
     end
 
+    changeset = Keila.Contacts.CommunicationSuppression.prepare_import(changeset)
     insert_opts = replace_insert_opts(changeset, external_id)
     Repo.insert(changeset, insert_opts)
   rescue

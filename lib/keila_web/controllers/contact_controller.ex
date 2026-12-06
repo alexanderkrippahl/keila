@@ -3,6 +3,7 @@ defmodule KeilaWeb.ContactController do
   import Phoenix.LiveView.Controller
   import Ecto.Changeset
   alias Keila.Contacts
+  alias Keila.Contacts.LodgeProfile
 
   plug(
     :authorize
@@ -171,7 +172,12 @@ defmodule KeilaWeb.ContactController do
   def post_new(conn, params) do
     params = params["contact"] || %{}
 
-    case Contacts.create_contact(current_project(conn).id, params) do
+    result =
+      if LodgeProfile.enabled?(current_project(conn).id),
+        do: LodgeProfile.create_contact(current_project(conn).id, params),
+        else: Contacts.create_contact(current_project(conn).id, params)
+
+    case result do
       {:ok, _contact} ->
         redirect(conn, to: Routes.contact_path(conn, :index, current_project(conn).id))
 
@@ -209,7 +215,12 @@ defmodule KeilaWeb.ContactController do
   def post_edit(conn, %{"contact" => params}) do
     contact = conn.assigns.contact
 
-    with {:ok, _} <- Contacts.update_contact(contact.id, params, update_status: true) do
+    result =
+      if LodgeProfile.enabled?(current_project(conn).id),
+        do: LodgeProfile.update_contact(current_project(conn).id, contact.id, params),
+        else: Contacts.update_contact(contact.id, params, update_status: true)
+
+    with {:ok, _} <- result do
       redirect(conn, to: Routes.contact_path(conn, :index, current_project(conn).id))
     else
       {:error, changeset} -> render_edit(conn, 400, changeset)
@@ -217,11 +228,43 @@ defmodule KeilaWeb.ContactController do
   end
 
   defp render_edit(conn, status \\ 200, changeset) do
+    changeset =
+      if status == 400, do: %{changeset | action: changeset.action || :update}, else: changeset
+
     conn
     |> put_status(status)
     |> put_meta(:title, gettext("Edit Contact"))
     |> assign(:changeset, changeset)
+    |> put_lodge_assigns(changeset)
     |> render("edit.html")
+  end
+
+  defp put_lodge_assigns(conn, changeset) do
+    enabled = LodgeProfile.enabled?(current_project(conn).id)
+    conn = assign(conn, :lodge_enabled, enabled)
+
+    if enabled do
+      contact = conn.assigns[:contact] || %Contacts.Contact{project_id: current_project(conn).id}
+      params = conn.params["contact"] || %{}
+      data = get_field(changeset, :data) || %{}
+      data = if is_map(data), do: data, else: contact.data || %{}
+      submitted_profile = if is_map(params["lodge"]), do: params["lodge"], else: %{}
+      profile = Map.merge(Map.take(data, LodgeProfile.keys()), submitted_profile)
+      extra = params["data"] || Jason.encode!(Map.drop(data, LodgeProfile.keys()))
+
+      conn
+      |> assign(:lodge_profile, profile)
+      |> assign(:lodge_version, params["profile_version"] || LodgeProfile.fingerprint(contact))
+      |> assign(:data, extra)
+      |> assign(
+        :communication_blocked,
+        Keila.Contacts.CommunicationSuppression.blocked?(current_project(conn).id, contact.email) or
+          LodgeProfile.blocked_status?(contact.data)
+      )
+      |> assign(:can_release_communication, not LodgeProfile.blocked_status?(contact.data))
+    else
+      conn
+    end
   end
 
   @spec export(Plug.Conn.t(), map()) :: Plug.Conn.t()

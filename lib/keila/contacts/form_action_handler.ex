@@ -31,6 +31,7 @@ defmodule Keila.Contacts.FormActionHandler do
     maybe_get_existing_contact(form, params)
     |> Contact.changeset_from_form(params, form)
     |> EctoStringMap.finalize_string_map(:data)
+    |> Keila.Contacts.LodgeProfile.prepare()
     |> changeset_transform.()
     |> Repo.insert_or_update()
     |> case do

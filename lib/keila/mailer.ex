@@ -2,6 +2,17 @@ defmodule Keila.Mailer do
   use Swoosh.Mailer, otp_app: :keila
   alias Keila.Mailings.Sender
   alias Keila.Mailings.SharedSender
+  alias Keila.Contacts.CommunicationSuppression
+
+  def deliver(email, config) do
+    CommunicationSuppression.deliver(email, fn -> super(email, config) end)
+  end
+
+  defoverridable deliver_many: 1, deliver_many: 2
+
+  def deliver_many(emails, config) do
+    CommunicationSuppression.deliver(emails, fn -> super(emails, config) end)
+  end
 
   @doc """
   Delivers an email using a given sender.

@@ -1,4 +1,11 @@
 import Config
+
+config :keila, Keila.Contacts.LodgeProfile,
+  project_ids:
+    System.get_env("LODGE_PROFILE_PROJECT_IDS", "")
+    |> String.split(",", trim: true)
+    |> Enum.map(&String.trim/1)
+
 require Logger
 require Keila
 

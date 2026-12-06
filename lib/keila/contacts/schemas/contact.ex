@@ -31,6 +31,7 @@ defmodule Keila.Contacts.Contact do
     |> validate_max_name_length()
     |> validate_external_id()
     |> check_data_size_constraint()
+    |> Keila.Contacts.LodgeProfile.prepare()
   end
 
   @spec update_status_changeset(t() | Ecto.Changeset.t(t()), Ecto.Changeset.data()) ::
@@ -38,6 +39,7 @@ defmodule Keila.Contacts.Contact do
   def update_status_changeset(struct \\ %__MODULE__{}, params) do
     struct
     |> cast(params, [:status])
+    |> Keila.Contacts.LodgeProfile.prepare()
   end
 
   @spec update_changeset(t(), Ecto.Changeset.data()) :: Ecto.Changeset.t(t())
@@ -49,6 +51,7 @@ defmodule Keila.Contacts.Contact do
     |> validate_external_id()
     |> check_data_size_constraint()
     |> maybe_remove_double_opt_in_at()
+    |> Keila.Contacts.LodgeProfile.prepare()
   end
 
   @spec changeset_from_form(t(), Ecto.Changeset.data(), Form.t()) :: Ecto.Changeset.t(t())

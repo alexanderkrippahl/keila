@@ -100,25 +100,32 @@
           <% end %>
         </div>
       <% end %>
-      <div class="form-row">
-        {label(f, :data, gettext("Data"))}
-        <span class="block text-sm mb-2">
-          {gettext("You can add any JSON object as custom data to your contacts.")}
-        </span>
-        <%= with_validation(f, :data) do %>
-          <%= if assigns[:data] do %>
-            {textarea(f, :data,
-              value: @data,
-              class: "text-white bg-gray-900",
-              x_data: "{}",
-              x_init: "$el.value = $el.value && JSON.stringify(JSON.parse($el.value), null, 2)",
-              rows: 5
-            )}
-          <% else %>
-            {textarea(f, :data, class: "text-white bg-gray-900", rows: 5)}
+      <%= if @lodge_enabled do %>
+        {render("_lodge_profile.html", assigns)}
+      <% end %>
+      <details open={not @lodge_enabled or not Enum.empty?(@changeset.errors)}>
+        <summary>{gettext("Additional data")}</summary>
+        <div class="form-row">
+          {label(f, :data, gettext("Data"))}
+          <span class="block text-sm mb-2">
+            {gettext("You can add any JSON object as custom data to your contacts.")}
+          </span>
+          <%= with_validation(f, :data) do %>
+            <%= if assigns[:data] do %>
+              {textarea(f, :data,
+                value: @data,
+                class: "text-white bg-gray-900",
+                x_data: "{}",
+                x_init:
+                  "try { $el.value = $el.value && JSON.stringify(JSON.parse($el.value), null, 2) } catch (_) {}",
+                rows: 5
+              )}
+            <% else %>
+              {textarea(f, :data, class: "text-white bg-gray-900", rows: 5)}
+            <% end %>
           <% end %>
-        <% end %>
-      </div>
+        </div>
+      </details>
       <div class="form-row">
         {label(f, :email, gettext("External ID"))}
         <span class="block text-sm mb-2">
@@ -202,16 +209,20 @@
                     <% :complaint -> %>
                       {gettext("filed a complaint")}
                     <% :status_change -> %>
-                      <% status =
-                        case event.data["status"] do
-                          "active" -> gettext("active")
-                          "unsubscribed" -> gettext("unsubscribed")
-                          "unreachable" -> gettext("unreachable")
-                          other -> other
-                        end %>
-                      {gettext("status changed to %{status}",
-                        status: status
-                      )}
+                      <%= if event.data["reason"] == "communication_released" do %>
+                        {gettext("Communication explicitly allowed again")}
+                      <% else %>
+                        <% status =
+                          case event.data["status"] do
+                            "active" -> gettext("active")
+                            "unsubscribed" -> gettext("unsubscribed")
+                            "unreachable" -> gettext("unreachable")
+                            other -> other
+                          end %>
+                        {gettext("status changed to %{status}",
+                          status: status
+                        )}
+                      <% end %>
                     <% other -> %>
                       {Atom.to_string(other)}
                   <% end %>

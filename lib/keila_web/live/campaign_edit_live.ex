@@ -151,6 +151,7 @@ defmodule KeilaWeb.CampaignEditLive do
     with {:ok, contacts} <- get_preview_contacts(socket, raw_emails),
          {:ok, campaign} <- get_preview_campaign(socket),
          {:ok, sender} <- get_preview_sender(socket, campaign.sender_id),
+         :ok <- ensure_preview_recipients_allowed(contacts),
          :ok <- ensure_account_has_subscription(socket.assigns.account),
          :ok <- ensure_account_active(socket.assigns.account),
          :ok <- maybe_consume_preview_credits(socket.assigns.account, contacts),
@@ -348,6 +349,19 @@ defmodule KeilaWeb.CampaignEditLive do
       {:error, reason} ->
         Logger.error("Campaign preview #{campaign.id}: #{inspect(reason)}")
         {:error, gettext("An attachment is unavailable. No preview emails were sent.")}
+    end
+  end
+
+  defp ensure_preview_recipients_allowed(contacts) do
+    emails = Enum.map(contacts, &Swoosh.Email.to(Swoosh.Email.new(), &1.email))
+
+    case Keila.Contacts.CommunicationSuppression.ensure_allowed(emails) do
+      :ok ->
+        :ok
+
+      {:error, :communication_blocked} ->
+        {:error,
+         gettext("A recipient is blocked from communication. No preview emails were sent.")}
     end
   end
 

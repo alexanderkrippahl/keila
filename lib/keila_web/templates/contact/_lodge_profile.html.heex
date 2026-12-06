@@ -1,0 +1,96 @@
+<fieldset id="lodge-profile" class="flex flex-col gap-4 border rounded p-4">
+  <legend class="text-xl font-bold px-2">{gettext("Lodge details")}</legend>
+  <input type="hidden" name="contact[profile_version]" value={@lodge_version} />
+  <p class="text-sm">
+    {gettext("Empty fields remain unassigned. Salutations are stored independently.")}
+  </p>
+  <%= for {key, title} <- [{"anrede_normal", gettext("Normal salutation")}, {"anrede_orden", gettext("Order salutation")}, {"loge", gettext("Lodge")}] do %>
+    <div class="form-row">
+      <label for={"lodge-#{key}"}>{title}</label>
+      <input
+        id={"lodge-#{key}"}
+        type="text"
+        name={"contact[lodge][#{key}]"}
+        value={@lodge_profile[key]}
+        maxlength="500"
+        class="text-black"
+      />
+    </div>
+  <% end %>
+  <div class="form-row">
+    <label for="lodge-logenstatus">{gettext("Lodge status")}</label>
+    <select id="lodge-logenstatus" name="contact[lodge][logenstatus]" class="text-black">
+      <option value="">{gettext("Unassigned")}</option>
+      <%= for {title, value} <- Keila.Contacts.LodgeProfile.statuses() do %>
+        <option value={value} selected={@lodge_profile["logenstatus"] in [title, value]}>
+          {title}
+        </option>
+      <% end %>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="lodge-suchendenstatus">{gettext("Seeker status")}</label>
+    <select id="lodge-suchendenstatus" name="contact[lodge][suchendenstatus]" class="text-black">
+      <option value="">{gettext("Unassigned")}</option>
+      <%= for phase <- Keila.Contacts.LodgeProfile.phases() do %>
+        <option value={phase} selected={@lodge_profile["suchendenstatus"] == phase}>
+          {phase}
+        </option>
+      <% end %>
+    </select>
+  </div>
+  <div class="form-row" x-data={Jason.encode!(%{grade: to_string(@lodge_profile["grad"] || "")})}>
+    <label for="lodge-grad">{gettext("Actual degree (1–11)")}</label>
+    <input
+      id="lodge-grad"
+      type="number"
+      min="1"
+      max="11"
+      step="1"
+      name="contact[lodge][grad]"
+      value={@lodge_profile["grad"]}
+      x-model="grade"
+      class="text-black"
+    />
+    <p class="text-sm">
+      {gettext("Mailing degree:")}
+      <output
+        id="lodge-shipping-grade"
+        x-text="grade !== '' && Number.isInteger(Number(grade)) && Number(grade) >= 1 && Number(grade) <= 11 ? Math.min(Number(grade), 3) : '—'"
+      >
+        {Keila.Contacts.LodgeProfile.shipping_grade(@lodge_profile["grad"]) || "—"}
+      </output>
+    </p>
+  </div>
+  <%= if @lodge_profile["logenstatus"] == "bruder_extern" and @lodge_profile["loge"] in [nil, ""] do %>
+    <p class="text-sm text-amber-700">
+      {gettext("Please add the external brother’s lodge when known.")}
+    </p>
+  <% end %>
+  <p class="text-sm">
+    {gettext(
+      "Ausgetreten and Blacklist block all communication, including preview emails. Opt-in does not override this block."
+    )}
+  </p>
+  <%= if @communication_blocked do %>
+    <p id="communication-blocked" class="font-bold text-red-700">
+      {gettext("Communication is blocked for this email address.")}
+    </p>
+    <%= if @can_release_communication do %>
+      <label class="flex gap-2 items-start">
+        <input type="checkbox" name="contact[release_communication]" value="true" />
+        <span>
+          {gettext(
+            "Explicitly allow communication again. Also select active as the delivery status. Keep the email address unchanged for this step."
+          )}
+        </span>
+      </label>
+    <% else %>
+      <p class="text-sm">
+        {gettext(
+          "To release this address, first save a non-blocking lodge status. A later save requires explicit release."
+        )}
+      </p>
+    <% end %>
+  <% end %>
+</fieldset>

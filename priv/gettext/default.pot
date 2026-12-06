@@ -3843,3 +3843,93 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Could not delete the campaign attachments. No campaigns were deleted."
 msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Lodge details"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Empty fields remain unassigned. Salutations are stored independently."
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Normal salutation"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Order salutation"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Lodge"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Lodge status"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Unassigned"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Seeker status"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Actual degree (1–11)"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Mailing degree:"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Please add the external brother’s lodge when known."
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Ausgetreten and Blacklist block all communication, including preview emails. Opt-in does not override this block."
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Communication is blocked for this email address."
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Explicitly allow communication again. Also select active as the delivery status. Keep the email address unchanged for this step."
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "To release this address, first save a non-blocking lodge status. A later save requires explicit release."
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Additional data"
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "A recipient is blocked from communication. No preview emails were sent."
+msgstr ""
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Communication explicitly allowed again"
+msgstr ""

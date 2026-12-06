@@ -3931,3 +3931,93 @@ msgstr "Die Kampagnen-Anhänge konnten nicht kopiert werden. Bitte prüfe, ob al
 #, elixir-autogen, elixir-format
 msgid "Could not delete the campaign attachments. No campaigns were deleted."
 msgstr "Die Kampagnen-Anhänge konnten nicht gelöscht werden. Es wurden keine Kampagnen gelöscht."
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Lodge details"
+msgstr "Logendaten"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Empty fields remain unassigned. Salutations are stored independently."
+msgstr "Leere Felder bleiben unzugeordnet. Die beiden Anreden werden unabhängig voneinander gespeichert."
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Normal salutation"
+msgstr "Normale Anrede"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Order salutation"
+msgstr "Ordensanrede"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Lodge"
+msgstr "Loge"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Lodge status"
+msgstr "Logenstatus"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Unassigned"
+msgstr "Nicht zugeordnet"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Seeker status"
+msgstr "Suchendenstatus"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Actual degree (1–11)"
+msgstr "Tatsächlicher Grad (1–11)"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Mailing degree:"
+msgstr "Versandgrad:"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Please add the external brother’s lodge when known."
+msgstr "Bitte die Loge des externen Bruders ergänzen, sobald sie bekannt ist."
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Ausgetreten and Blacklist block all communication, including preview emails. Opt-in does not override this block."
+msgstr "Ausgetreten und Blacklist sperren jede Kommunikation, auch Vorschau-E-Mails. Ein Opt-in hebt diese Sperre nicht auf."
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Communication is blocked for this email address."
+msgstr "Für diese E-Mail-Adresse ist die Kommunikation gesperrt."
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Explicitly allow communication again. Also select active as the delivery status. Keep the email address unchanged for this step."
+msgstr "Kommunikation ausdrücklich wieder freigeben. Dafür auch den Versandstatus aktiv wählen. Die E-Mail-Adresse bei diesem Schritt unverändert lassen."
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "To release this address, first save a non-blocking lodge status. A later save requires explicit release."
+msgstr "Zur Freigabe zuerst einen nicht sperrenden Logenstatus speichern. Beim anschließenden Speichern ist eine ausdrückliche Freigabe erforderlich."
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Additional data"
+msgstr "Weitere Daten"
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "A recipient is blocked from communication. No preview emails were sent."
+msgstr "Ein Empfänger ist für die Kommunikation gesperrt. Es wurden keine Vorschau-E-Mails gesendet."
+
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Communication explicitly allowed again"
+msgstr "Kommunikation ausdrücklich wieder freigegeben"
