@@ -37,6 +37,7 @@ defmodule Keila.Mailings.Renderer.RenderTest do
            ]
 
     assert Floki.find(html, ".block--banner h1") |> Floki.text() =~ "Das Gute"
+    assert length(Floki.find(html, ".block--banner h1 br")) == 1
 
     assert Floki.find(html, ".block--banner h1") |> Floki.attribute("style") |> hd() =~
              "color:#ffffff"

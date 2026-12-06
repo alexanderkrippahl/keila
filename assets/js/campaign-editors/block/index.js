@@ -1,5 +1,5 @@
 import EditorJS from "@editorjs/editorjs"
-import Header from "@editorjs/header"
+import Header from "./blocks/header"
 import List from "@editorjs/nested-list"
 import Quote from "@editorjs/quote"
 import DOMPurify from "dompurify"
