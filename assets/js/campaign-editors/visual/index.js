@@ -1,6 +1,6 @@
 import grapesjs from "grapesjs"
 import mjmlModule from "grapesjs-mjml"
-import de from "grapesjs/locale/de"
+import de from "grapesjs/locale/de.js"
 
 const mjmlPlugin = mjmlModule.default || mjmlModule
 const FORMAT = "keila-visual-v1"
