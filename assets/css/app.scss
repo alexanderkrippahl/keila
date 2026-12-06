@@ -10,3 +10,5 @@ This is the main entrypoint for Tailwind/PostCSS.
 
 @import "./styles.scss";
 @import "./_markdown_wysiwyg.scss";
+@import "grapesjs/dist/css/grapes.min.css";
+@import "./_visual_editor.css";

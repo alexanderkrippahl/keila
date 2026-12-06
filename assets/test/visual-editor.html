@@ -1,0 +1,11 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Keila – Editor-Integrationstest</title><style>
+body{background:#111827;color:#e5e7eb;font:14px system-ui;margin:20px}button{cursor:pointer}.button{background:#374151;color:white;border:0;border-radius:4px;padding:8px 14px}.button--cta{background:#059669}textarea.hidden{display:none}#result{max-height:200px;overflow:auto;white-space:pre-wrap}
+</style></head><body>
+<h1>Keila · Integrationstest</h1><p>Lokal, ohne Versand. Speichern sofort nach einer Texteingabe prüfen.</p>
+<button type="submit" form="campaign" class="button">Speichern</button> <button type="button" id="reopen" class="button" disabled>Wieder öffnen</button>
+<form id="campaign" phx-submit="save"><div id="editor" class="keila-visual-editor" data-mode="content">
+<textarea class="hidden" name="mjml_body" data-visual-mjml></textarea><textarea class="hidden" name="json_body" data-visual-project></textarea>
+<div class="visual-toolbar"><div class="visual-mode-buttons"><button type="button" class="button" data-mode="content">Inhalte bearbeiten</button><button type="button" class="button" data-mode="layout">Layout gestalten</button></div><div class="visual-actions"><button type="button" class="button" data-action="undo">↶</button><button type="button" class="button" data-action="redo">↷</button><button type="button" class="button" data-action="desktop">Desktop</button><button type="button" class="button" data-action="mobile">Mobil</button><button type="button" class="button" data-action="image">Bild wählen</button></div></div>
+<div class="visual-message" role="status"></div><div class="visual-workspace"><aside class="visual-library"><h3>Bausteine</h3><div data-blocks></div></aside><div class="visual-paper"><div data-canvas></div></div><aside class="visual-inspector"><h3 data-selection>Element auswählen</h3><div data-traits></div><div data-styles></div><div data-layers></div></aside></div>
+</div></form><pre id="result"></pre><div data-dialog-for="image"></div><dialog id="image-dialog"><label>Bildadresse <input id="image-url" size="80"></label><button type="button" id="apply-image">Bild übernehmen</button></dialog>
+<script type="module" src="/visual-editor.js"></script></body></html>

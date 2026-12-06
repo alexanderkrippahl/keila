@@ -160,11 +160,12 @@ defmodule Keila.Mailings.Email.EditorConfig do
   @primary_key false
   embedded_schema do
     field :enable_wysiwyg, :boolean, default: true
+    field :visual_editor, :boolean, default: false
   end
 
   @type t :: %__MODULE__{}
 
   def changeset(struct \\ %__MODULE__{}, params) do
-    cast(struct, params, [:enable_wysiwyg])
+    cast(struct, params, [:enable_wysiwyg, :visual_editor])
   end
 end

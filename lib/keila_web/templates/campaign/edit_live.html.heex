@@ -144,7 +144,12 @@
         id="campaign-email"
         form={f}
         type={settings.type}
-        config={%Keila.Mailings.Email.EditorConfig{enable_wysiwyg: settings.enable_wysiwyg}}
+        config={
+          %Keila.Mailings.Email.EditorConfig{
+            enable_wysiwyg: settings.enable_wysiwyg,
+            visual_editor: settings.visual_editor
+          }
+        }
         project_id={@current_project.id}
         on_update={&send(self(), {:email_editor, &1})}
       />

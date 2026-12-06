@@ -74,13 +74,16 @@
             {select(
               fs,
               :type,
-              [
-                {gettext("Markdown"), "markdown"},
-                {gettext("Text only"), "text"},
-                {gettext("Block Editor"), "block"},
-                {gettext("MJML"), "mjml"},
-                {gettext("HTML"), "html"}
-              ],
+              if(@campaign.settings.visual_editor,
+                do: [{"Visueller Baukasten", "mjml"}],
+                else: [
+                  {gettext("Markdown"), "markdown"},
+                  {gettext("Text only"), "text"},
+                  {gettext("Block Editor"), "block"},
+                  {gettext("MJML"), "mjml"},
+                  {gettext("HTML"), "html"}
+                ]
+              ),
               x_model: "type"
             )}
           <% end) %>

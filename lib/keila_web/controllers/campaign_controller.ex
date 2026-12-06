@@ -34,7 +34,7 @@ defmodule KeilaWeb.CampaignController do
   end
 
   @default_settings %Mailings.Campaign.Settings{type: :block}
-  @inherited_settings_fields [:type, :enable_wysiwyg, :do_not_track]
+  @inherited_settings_fields [:type, :enable_wysiwyg, :visual_editor, :do_not_track]
   @inherited_campaign_fields [:template_id, :segment_id, :sender_id, :public_link_enabled]
   defp new_campaign_changeset(project) do
     previous_campaign = Mailings.get_latest_project_campaign(project.id)
@@ -58,6 +58,7 @@ defmodule KeilaWeb.CampaignController do
 
     params =
       (params["campaign"] || %{})
+      |> normalize_visual_editor()
       |> put_default_body(project.id)
 
     case Mailings.create_campaign(project.id, params) do
@@ -89,6 +90,12 @@ defmodule KeilaWeb.CampaignController do
     |> render("new.html")
   end
 
+  defp normalize_visual_editor(%{"settings" => %{"type" => "visual"} = settings} = params) do
+    Map.put(params, "settings", Map.merge(settings, %{"type" => "mjml", "visual_editor" => true}))
+  end
+
+  defp normalize_visual_editor(params), do: params
+
   defp put_default_body(params, project_id) do
     # TODO Maybe this would be better implemented as a Context module function
     case get_in(params, ["settings", "type"]) do
@@ -114,9 +121,23 @@ defmodule KeilaWeb.CampaignController do
             "mjml_content",
             Enum.map(slots, &{&1.name, &1.default_content}) |> Map.new()
           )
+          |> maybe_merge_visual_slots(template_body)
       end
     else
       _ -> Map.put(params, "mjml_body", @default_mjml_body)
+    end
+  end
+
+  defp maybe_merge_visual_slots(params, template_body) do
+    if get_in(params, ["settings", "visual_editor"]) in [true, "true"] do
+      params
+      |> Map.put(
+        "mjml_body",
+        Templates.merge_content_slots(template_body, params["mjml_content"], mode: :mjml)
+      )
+      |> Map.put("mjml_content", %{})
+    else
+      params
     end
   end
 

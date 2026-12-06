@@ -1,0 +1,48 @@
+<div
+  id={"#{@id}-visual"}
+  class="keila-visual-editor"
+  phx-hook="VisualEditor"
+  phx-update="ignore"
+  data-mode="content"
+>
+  <textarea data-visual-mjml name={"#{@form.name}[mjml_body]"} class="hidden"><%= get_field(@form.source, :mjml_body) %></textarea>
+  <textarea data-visual-project name={"#{@form.name}[json_body]"} class="hidden"><%= @json_body %></textarea>
+  <div class="visual-toolbar">
+    <div class="visual-mode-buttons">
+      <button type="button" class="button" data-mode="content">Inhalte bearbeiten</button>
+      <button type="button" class="button" data-mode="layout">Layout gestalten</button>
+    </div>
+    <div class="visual-actions">
+      <button type="button" class="button" data-action="undo" title="Rückgängig">↶</button>
+      <button type="button" class="button" data-action="redo" title="Wiederholen">↷</button>
+      <button type="button" class="button" data-action="desktop">Desktop</button>
+      <button type="button" class="button" data-action="mobile">Mobil</button>
+      <button type="button" class="button" data-action="image">Bild wählen</button>
+      <button type="button" class="button button--cta" data-action="preview">Vorschau</button>
+    </div>
+  </div>
+  <div class="visual-message" role="status">Editor wird geladen …</div>
+  <div class="visual-workspace">
+    <aside class="visual-library">
+      <h3>Bausteine</h3>
+      <p>Ziehen oder anklicken</p>
+      <div data-blocks></div>
+    </aside>
+    <div class="visual-paper">
+      <div data-canvas></div>
+    </div>
+    <aside class="visual-inspector">
+      <h3 data-selection>Element auswählen</h3>
+      <div data-traits></div>
+      <div data-styles></div>
+      <h3>Aufbau</h3>
+      <div data-layers></div>
+    </aside>
+  </div>
+  <p class="visual-help">
+    Text doppelklicken zum Bearbeiten. Die Anreden findest du in der Text-Werkzeugleiste. Änderungen mit „Speichern“ oben sichern.
+  </p>
+</div>
+<div id={"#{@id}-preview-data"} phx-hook="HtmlPreview" class="hidden" data-iframe="#html-preview">
+  {@preview}
+</div>

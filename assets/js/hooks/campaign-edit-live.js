@@ -2,6 +2,12 @@ import BlockEditor from "../campaign-editors/block"
 import { MarkdownEditor } from "../campaign-editors/markdown"
 import MarkdownSimpleEditor from "../campaign-editors/markdown-simple"
 import MjmlEditor from "../campaign-editors/mjml"
+import VisualEditor from "../campaign-editors/visual"
+
+const VisualEditorHook = {
+  mounted() { this.editor = new VisualEditor(this.el, this) },
+  destroyed() { this.editor?.destroy() }
+}
 
 const putHtmlPreview = (el) => {
   const content = el.innerText
@@ -89,6 +95,7 @@ const HtmlPreviewHook = {
 }
 
 export {
+  VisualEditorHook as VisualEditor,
   BlockEditorHook as BlockEditor,
   HtmlEditorHook as HtmlEditor,
   HtmlPreviewHook as HtmlPreview,

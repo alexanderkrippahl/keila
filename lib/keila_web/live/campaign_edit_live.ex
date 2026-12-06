@@ -62,6 +62,18 @@ defmodule KeilaWeb.CampaignEditLive do
     {:noreply, socket}
   end
 
+  # One acknowledged update keeps the project document and the rendered MJML together.
+  def handle_event("visual-editor-update", params, socket) do
+    settings = Ecto.Changeset.get_field(socket.assigns.changeset, :settings)
+
+    if settings.type == :mjml && settings.visual_editor do
+      changeset = merged_changeset(socket, Map.take(params, ["json_body", "mjml_body"]))
+      {:reply, %{ok: changeset.valid?}, put_changesets(socket, changeset)}
+    else
+      {:reply, %{ok: false}, socket}
+    end
+  end
+
   def handle_event("update-settings", params, socket) do
     changeset = merged_changeset(socket, params["campaign"])
 

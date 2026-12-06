@@ -1,0 +1,16 @@
+<mjml><mj-head><mj-attributes><mj-all font-family="Georgia, serif" color="#102044"></mj-all><mj-text font-family="Georgia, serif" color="#102044" font-size="16px" line-height="28px"></mj-text></mj-attributes></mj-head><mj-body width="600px" background-color="#eef1f5">
+<mj-hero mode="fixed-height" height="210px" background-width="1300px" background-height="400px" background-url="https://mailing.lichtamstein.de/uploads/50162475-afca-4091-9dd7-905f5401e477.png" background-color="#102044" vertical-align="bottom" padding="20px">
+<mj-text font-family="Georgia, serif" color="#ffffff" font-size="32px" line-height="42px" padding="0" padding-top="0" padding-right="0" padding-bottom="0" padding-left="0">Gästeabend<br>Das Gute</mj-text>
+</mj-hero>
+<mj-section background-color="#ffffff" padding="12px 0"><mj-column>
+<mj-text font-family="Georgia, serif" color="#102044" font-size="16px" line-height="28px">{{ contact.data.anrede_normal | default: "Guten Tag," | escape }}</mj-text>
+<mj-text font-family="Georgia, serif" color="#102044" font-size="16px" line-height="28px">wir freuen uns sehr, Sie zu unserem nächsten Gästeabend in unser Logenhaus einladen zu können. Dieser findet am <strong>[Wochentag, Datum]</strong>, um <em>[Uhrzeit] Uhr</em> statt.</mj-text>
+<mj-text font-family="Georgia, serif" color="#102044" font-size="16px" line-height="28px">Den Gästeabend beginnen wir mit einem Vortrag zum Thema <strong>„[Thema]“</strong> eines Bruders von Licht am Stein.<br><em>[Hier eine kurze Beschreibung des Vortrags einfügen.]</em></mj-text>
+<mj-text font-family="Georgia, serif" color="#102044" font-size="16px" line-height="28px">Wie immer wollen wir den Vortrag weiter vertiefen, aber auch Fragen über die Freimaurerei ganz allgemeiner Art erörtern. Danach lassen wir den Abend in lockerer Runde und bei guten Gesprächen ausklingen.</mj-text>
+<mj-text font-family="Georgia, serif" color="#102044" font-size="16px" line-height="28px">Wir freuen uns, Sie persönlich bei uns begrüßen zu dürfen. Für Fragen stehe ich gerne zur Verfügung.</mj-text>
+<mj-text font-family="Georgia, serif" color="#102044" font-size="16px" line-height="28px">Mit freundlichen Grüßen<br>i. A.<br>Garlef Hupfer</mj-text>
+</mj-column></mj-section>
+<mj-section background-color="#ffffff" padding="12px 0"><mj-column>
+<mj-image src="https://mailing.lichtamstein.de/uploads/91332728-78e0-4b68-8820-4f3bb116c4c7.png" alt="Johannisloge Licht am Stein" width="560px" align="left"></mj-image>
+<mj-text font-family="Georgia, serif" color="#102044" font-size="13px" line-height="22px"><strong>Joh.-Loge Licht am Stein</strong><br>Hackländerstr. 27, 70184 Stuttgart<br><br><a href="https://lichtamstein.de">lichtamstein.de</a><br>Tel. 0711 / 34207 931<br><br><a href="{{ unsubscribe_link }}">Von diesen E-Mails abmelden</a></mj-text>
+</mj-column></mj-section></mj-body></mjml>
