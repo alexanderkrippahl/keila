@@ -17,12 +17,13 @@ defmodule KeilaWeb.ContactLodgeProfileTest do
     %{conn: conn, project: project}
   end
 
-  test "new and edit forms expose all six fields, with separate extra JSON", %{
+  test "new and edit forms expose all profile fields, with separate extra JSON", %{
     conn: conn,
     project: p
   } do
     html = conn |> get(Routes.contact_path(conn, :new, p.id)) |> html_response(200)
     for key <- LodgeProfile.keys(), do: assert(html =~ "contact[lodge][#{key}]")
+    assert Floki.find(Floki.parse_document!(html), "#lodge-arbeitskalender[checked]") == []
     c = insert!(:contact, project_id: p.id, data: %{"grad" => 11, "tags" => ["keep"]})
     html = conn |> get(Routes.contact_path(conn, :edit, p.id, c.id)) |> html_response(200)
     doc = Floki.parse_document!(html)
@@ -30,6 +31,54 @@ defmodule KeilaWeb.ContactLodgeProfileTest do
     json_text = doc |> Floki.find("textarea[name='contact[data]']") |> Floki.text()
     assert json_text =~ "tags"
     refute json_text =~ "grad"
+  end
+
+  test "calendar checkbox can be enabled and disabled without losing other contact data", %{
+    conn: conn,
+    project: p
+  } do
+    c = insert!(:contact, project_id: p.id, data: %{"gaeste_inaktiv" => true, "grad" => 3})
+
+    for selected <- [true, false] do
+      c = Keila.Contacts.get_contact(c.id)
+      # Use the same duplicate-name encoding as the hidden input plus checkbox.
+      body = "contact[lodge][arbeitskalender]=false"
+      body = if selected, do: body <> "&contact[lodge][arbeitskalender]=true", else: body
+      params = Plug.Conn.Query.decode(body)["contact"]
+
+      params =
+        Map.merge(params, %{"email" => c.email, "profile_version" => LodgeProfile.fingerprint(c)})
+
+      result = put(conn, Routes.contact_path(conn, :post_edit, p.id, c.id), contact: params)
+      assert redirected_to(result) == Routes.contact_path(conn, :index, p.id)
+      saved = Keila.Contacts.get_contact(c.id)
+      assert saved.data == %{"gaeste_inaktiv" => true, "grad" => 3, "arbeitskalender" => selected}
+
+      doc =
+        conn
+        |> get(Routes.contact_path(conn, :edit, p.id, c.id))
+        |> html_response(200)
+        |> Floki.parse_document!()
+
+      assert Floki.find(doc, "#lodge-arbeitskalender[checked]") != [] == selected
+
+      assert Floki.attribute(
+               doc,
+               "input[type=hidden][name='contact[lodge][arbeitskalender]']",
+               "value"
+             ) == ["false"]
+
+      refute doc |> Floki.find("textarea[name='contact[data]']") |> Floki.text() =~
+               "arbeitskalender"
+    end
+
+    result =
+      post(conn, Routes.contact_path(conn, :post_new, p.id),
+        contact: %{"email" => "invalid", "lodge" => %{"arbeitskalender" => "true"}}
+      )
+
+    doc = result |> html_response(400) |> Floki.parse_document!()
+    assert Floki.find(doc, "#lodge-arbeitskalender[checked]") != []
   end
 
   test "saves validated lodge fields and preserves unknown data", %{conn: conn, project: p} do

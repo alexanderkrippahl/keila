@@ -36,6 +36,76 @@ defmodule Keila.Contacts.LodgeProfileTest do
     assert updated.data["anrede_normal"] == "Lieber Bruder,"
   end
 
+  test "calendar preference normalizes booleans and rejects ambiguous input", %{project: p} do
+    for {value, expected} <- [
+          {true, true},
+          {"true", true},
+          {false, false},
+          {"false", false},
+          {nil, false}
+        ] do
+      c = insert!(:contact, project_id: p.id)
+
+      assert {:ok, updated} =
+               Contacts.update_contact(c.id, %{data: %{"arbeitskalender" => value}})
+
+      assert updated.data["arbeitskalender"] == expected
+    end
+
+    for value <- ["yes", "no", 1, [], %{}] do
+      assert {:error, _} =
+               Contacts.create_contact(p.id, %{
+                 email: "invalid@example.org",
+                 data: %{"arbeitskalender" => value}
+               })
+    end
+  end
+
+  test "calendar segment follows the checkbox without reactivating blocked contacts", %{
+    project: p
+  } do
+    {:ok, active} =
+      Contacts.create_contact(p.id, %{
+        email: "active@example.org",
+        data: %{"arbeitskalender" => true}
+      })
+
+    {:ok, _} =
+      Contacts.create_contact(p.id, %{
+        email: "no@example.org",
+        data: %{"arbeitskalender" => false}
+      })
+
+    {:ok, _} = Contacts.create_contact(p.id, %{email: "missing@example.org"})
+    filter = %{"status" => "active", "data.arbeitskalender" => %{"$in" => [true]}}
+
+    for status <- ["ausgetreten", "blacklist"] do
+      {:ok, blocked} =
+        Contacts.create_contact(p.id, %{
+          email: "#{status}@example.org",
+          data: %{"logenstatus" => status}
+        })
+
+      assert {:ok, blocked} =
+               LodgeProfile.update_contact(
+                 p.id,
+                 blocked.id,
+                 form(blocked, %{"arbeitskalender" => "true"}) |> Map.put("status", "active")
+               )
+
+      assert blocked.data["arbeitskalender"] == true
+      assert blocked.status == :unsubscribed
+      assert CommunicationSuppression.blocked?(p.id, blocked.email)
+    end
+
+    assert Enum.map(Contacts.get_project_contacts(p.id, filter: filter), & &1.id) == [active.id]
+
+    {:ok, _} =
+      LodgeProfile.update_contact(p.id, active.id, form(active, %{"arbeitskalender" => "false"}))
+
+    assert Contacts.get_project_contacts(p.id, filter: filter) == []
+  end
+
   test "accepts the six display labels and rejects unsupported values", %{project: p} do
     for {label, key} <- LodgeProfile.statuses() do
       assert {:ok, c} =

@@ -62,6 +62,23 @@
       </output>
     </p>
   </div>
+  <div class="form-row">
+    <input type="hidden" name="contact[lodge][arbeitskalender]" value="false" />
+    <label for="lodge-arbeitskalender" class="flex gap-2 items-center">
+      <input
+        id="lodge-arbeitskalender"
+        type="checkbox"
+        name="contact[lodge][arbeitskalender]"
+        value="true"
+        checked={@lodge_profile["arbeitskalender"] in [true, "true"]}
+        aria-describedby="lodge-arbeitskalender-help"
+      />
+      <span>{gettext("Send work calendar")}</span>
+    </label>
+    <p id="lodge-arbeitskalender-help" class="text-sm">
+      {gettext("Checked: Yes. Unchecked: No.")}
+    </p>
+  </div>
   <%= if @lodge_profile["logenstatus"] == "bruder_extern" and @lodge_profile["loge"] in [nil, ""] do %>
     <p class="text-sm text-amber-700">
       {gettext("Please add the external brother’s lodge when known.")}

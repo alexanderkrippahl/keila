@@ -4021,3 +4021,11 @@ msgstr "Ein Empfänger ist für die Kommunikation gesperrt. Es wurden keine Vors
 #: lib/keila_web/templates/contact/_lodge_profile.html.heex
 msgid "Communication explicitly allowed again"
 msgstr "Kommunikation ausdrücklich wieder freigegeben"
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Send work calendar"
+msgstr "Arbeitskalender zusenden"
+
+#: lib/keila_web/templates/contact/_lodge_profile.html.heex
+msgid "Checked: Yes. Unchecked: No."
+msgstr "Häkchen gesetzt: Ja. Ohne Häkchen: Nein."

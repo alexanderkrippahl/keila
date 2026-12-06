@@ -5,7 +5,7 @@ defmodule Keila.Contacts.LodgeProfile do
   alias Keila.Contacts.{Contact, CommunicationSuppression}
   alias Keila.Repo
 
-  @keys ~w(anrede_normal anrede_orden logenstatus suchendenstatus grad loge)
+  @keys ~w(anrede_normal anrede_orden logenstatus suchendenstatus grad loge arbeitskalender)
   @statuses [
     {"Suchender", "suchender"},
     {"Bruder Licht am Stein", "bruder_licht_am_stein"},
@@ -92,6 +92,11 @@ defmodule Keila.Contacts.LodgeProfile do
     end
   end
 
+  defp normalize("arbeitskalender", value) when value in [true, "true"], do: {:ok, true}
+
+  defp normalize("arbeitskalender", value) when value in [false, "false", nil, ""],
+    do: {:ok, false}
+
   defp normalize(_, value) when value in [nil, ""], do: {:ok, nil}
   defp normalize("grad", value) when is_integer(value) and value in 1..11, do: {:ok, value}
 
@@ -125,6 +130,9 @@ defmodule Keila.Contacts.LodgeProfile do
   defp error_message("suchendenstatus"),
     do: "Suchendenstatus: bitte einen Eintrag aus der Liste auswählen."
 
+  defp error_message("arbeitskalender"),
+    do: "Arbeitskalender zusenden: bitte Ja oder Nein wählen."
+
   defp error_message(key), do: "#{key}: maximal 500 Zeichen Text erlaubt."
 
   def form_params(contact, params) do
@@ -145,7 +153,7 @@ defmodule Keila.Contacts.LodgeProfile do
          |> change()
          |> add_error(
            :data,
-           "Weitere Daten müssen ein JSON-Objekt ohne die sechs Logenfelder sein."
+           "Weitere Daten müssen ein JSON-Objekt ohne die separat angezeigten Logenfelder sein."
          )}
     end
   end

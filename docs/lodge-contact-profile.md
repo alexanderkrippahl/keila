@@ -12,7 +12,7 @@ Kommunikationssperre bleibt auch nach Abschalten der Einstellung wirksam.
 
 ## Felder
 
-Die sechs Felder liegen unter `contact.data`. Andere JSON-Daten bleiben beim
+Die Logenfelder liegen unter `contact.data`. Andere JSON-Daten bleiben beim
 Bearbeiten über das Formular erhalten; sie stehen unter „Weitere Daten“.
 
 | Schlüssel | Bedeutung |
@@ -23,6 +23,18 @@ Bearbeiten über das Formular erhalten; sie stehen unter „Weitere Daten“.
 | `suchendenstatus` | Einer der zehn vorhandenen Nona-Phasennamen; keine Synchronisation |
 | `grad` | Tatsächlicher Grad als JSON-Zahl 1 bis 11; leer bleibt unbekannt |
 | `loge` | Logenname, insbesondere bei externen Brüdern |
+| `arbeitskalender` | Checkbox „Arbeitskalender zusenden“: JSON-Boolean `true` (Ja) oder `false` (Nein); fehlend bedeutet Nein |
+
+Die Arbeitskalender-Auswahl ist unabhängig vom Logenstatus. Neue Kontakte starten
+ohne Häkchen. Die einmalige Aktivierung für bestehende interne und externe Brüder
+wird bei späteren Änderungen nicht automatisch wiederholt; individuelle Abwahlen
+bleiben damit erhalten. Die Auswahl erteilt keine Versandfreigabe und hebt keine
+Kommunikationssperre auf. API und CSV akzeptieren auch `"true"` und `"false"` und
+speichern sie als JSON-Booleans. Das Segment „Arbeitskalender“ verwendet:
+
+```json
+{"status":"active","data.arbeitskalender":{"$in":[true]}}
+```
 
 Die sechs deutschen Statusbezeichnungen werden bei API-/CSV-Eingaben ebenfalls
 akzeptiert und normalisiert. Ungültige Grade/Statuswerte werden abgelehnt.
