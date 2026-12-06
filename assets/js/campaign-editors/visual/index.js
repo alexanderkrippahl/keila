@@ -116,7 +116,7 @@ export default class VisualEditor {
     const blocks = [
       ["text", "Text", text("Hier steht dein Text.")],
       ["image", "Bild", '<mj-image alt="Bild" />'],
-      ["button", "Button", '<mj-button background-color="#059669">Mehr erfahren</mj-button>'],
+      ["button", "Button", '<mj-button background-color="#102044" color="#ffffff" border="1px solid #b89a56" border-radius="2px" font-family="Georgia, serif" font-size="16px" line-height="22px" inner-padding="12px 24px">Mehr erfahren</mj-button>'],
       ["space", "Abstand", '<mj-spacer height="24px" />'],
       ["divider", "Trennlinie", '<mj-divider border-color="#d1d5db" border-width="1px" />'],
       ["one", "Einspaltig", `<mj-section background-color="#ffffff"><mj-column>${text("Neuer Abschnitt")}</mj-column></mj-section>`],
