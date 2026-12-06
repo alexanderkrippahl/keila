@@ -1,0 +1,17 @@
+<tr class="block block--banner">
+    <td background="{{ image_url | escape }}" bgcolor="#102044" height="210" valign="bottom" style="padding: 0!important; background-color: #102044; background-image: url('{{ image_url | escape }}'); background-position: center center; background-size: cover; background-repeat: no-repeat; height: 210px;">
+        <!--[if gte mso 9]>
+        <v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false" style="width:680px;height:210px;">
+        <v:fill type="frame" src="{{ image_url | escape }}" color="#102044" />
+        <v:textbox inset="0,0,0,0">
+        <![endif]-->
+        <table role="presentation" width="100%" height="210" cellspacing="0" cellpadding="0" border="0">
+            <tr>
+                <td valign="bottom" style="padding: 18px 20px;">
+                    <h1 style="margin: 0; color: #ffffff!important; font-size: 32px; line-height: 42px; font-weight: normal; text-align: left;">{{ block.data.text }}</h1>
+                </td>
+            </tr>
+        </table>
+        <!--[if gte mso 9]></v:textbox></v:rect><![endif]-->
+    </td>
+</tr>

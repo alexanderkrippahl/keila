@@ -1,11 +1,23 @@
 defmodule Keila.Templates.HybridTemplate do
-  @doc """
+  @moduledoc """
   Convenience module providing defaults for html and styles, as well as a style
   template configuration.
   """
 
   use KeilaWeb.Gettext
   alias Keila.Templates.Css
+
+  @doc "Optional background image for the first heading of a block campaign."
+  def header_image_url(assigns) do
+    with url when is_binary(url) <- (assigns || %{})["header_image_url"],
+         {:ok, %URI{scheme: scheme, host: host}} <- URI.new(url),
+         true <- scheme in ["https", "http"] and is_binary(host) and host != "",
+         false <- Regex.match?(~r/[\s"'<>\\()]/, url) do
+      url
+    else
+      _ -> nil
+    end
+  end
 
   @external_resource "priv/email_templates/hybrid/hybrid.html.liquid"
   @external_resource "priv/email_templates/hybrid/default.css"

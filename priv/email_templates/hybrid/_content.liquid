@@ -6,7 +6,11 @@
     {% when "paragraph" %}
         {% render "block--paragraph", block: block %}
     {% when "header" %}
-        {% render "block--heading", block: block %}
+        {% if forloop.first and header_image_url %}
+            {% render "block--banner", block: block, image_url: header_image_url %}
+        {% else %}
+            {% render "block--heading", block: block %}
+        {% endif %}
     {% when "image" %}
         {% render "block--image", block: block %}
     {% when "quote" %}

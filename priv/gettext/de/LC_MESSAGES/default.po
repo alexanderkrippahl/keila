@@ -4186,3 +4186,9 @@ msgstr "Abgemeldet"
 #: lib/keila_web/views/list_view.ex
 msgid "Unreachable"
 msgstr "Unerreichbar"
+
+msgid "Heading background image (optional)"
+msgstr "Hintergrundbild für die Überschrift (optional)"
+
+msgid "In the visual editor, start with a heading. The preview and email display it over this image. Leave empty for a regular heading."
+msgstr "Beginne im visuellen Editor mit einer Überschrift. In der Vorschau und in der E-Mail erscheint sie über diesem Bild. Ohne Bild bleibt es eine normale Überschrift."

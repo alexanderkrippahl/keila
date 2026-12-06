@@ -210,3 +210,20 @@ div.keila-button {
     mso-text-raise: 7px;
     mso-padding-alt: 0 10px;
 }
+
+/* Optional image heading: keep these after the generic block/heading styles. */
+.block--banner > td {
+    padding: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.block--banner h1 {
+    color: #ffffff;
+    font-size: 32px;
+    line-height: 42px;
+    font-weight: normal;
+    text-align: left;
+}

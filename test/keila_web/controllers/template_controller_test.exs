@@ -146,6 +146,31 @@ defmodule KeilaWeb.TemplateControllerTest do
   end
 
   describe "PUT /projects/:p_id/templates/:id" do
+    test "banner image survives template edit and renders in the live preview", %{conn: conn} do
+      {conn, project} = with_login_and_project(conn)
+      template = insert!(:template, project_id: project.id, type: :hybrid)
+
+      assigns = %{
+        "header_image_url" => "https://example.com/header.png",
+        "signature" => "[Abmelden]({{ unsubscribe_link }})"
+      }
+
+      saved =
+        put(conn, Routes.template_path(conn, :edit, project.id, template.id),
+          template: %{"name" => "Gästeabend", "assigns" => assigns}
+        )
+
+      assert redirected_to(saved, 302)
+      assert Templates.get_template(template.id).assigns == assigns
+
+      {:ok, _live, html} =
+        conn |> get(Routes.template_path(conn, :edit, project.id, template.id)) |> live()
+
+      assert html =~ "template[assigns][header_image_url]"
+      assert html =~ "block--banner"
+      assert html =~ "https://example.com/header.png"
+    end
+
     @tag :template_controller
     test "updates campaign and redirects to index", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)

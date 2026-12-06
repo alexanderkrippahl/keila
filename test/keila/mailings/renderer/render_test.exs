@@ -6,6 +6,75 @@ defmodule Keila.Mailings.Renderer.RenderTest do
 
   defp contact, do: %Contact{id: "c_1", first_name: "Jane", email: "jane@example.com", data: %{}}
 
+  test "optional banner preserves editable heading, salutation and unsubscribe link" do
+    input = %Input{
+      type: :block,
+      subject: "Invitation",
+      contact: %{contact() | data: %{"anrede_normal" => "Sehr geehrter Herr Beispiel,"}},
+      template: %Keila.Templates.Template{
+        type: :hybrid,
+        assigns: %{
+          "header_image_url" => "https://example.com/header.png",
+          "signature" => "[Abmelden]({{ unsubscribe_link }})"
+        }
+      },
+      json_body: %{
+        "blocks" => [
+          %{"type" => "header", "data" => %{"text" => "Gästeabend<br>Das Gute", "level" => 1}},
+          %{"type" => "paragraph", "data" => %{"text" => "{{ contact.data.anrede_normal }}"}},
+          %{"type" => "header", "data" => %{"text" => "Weitere Informationen", "level" => 2}}
+        ]
+      }
+    }
+
+    output = Renderer.render_preview(input)
+    assert output.valid?
+    html = Floki.parse_document!(output.html_body)
+    assert length(Floki.find(html, ".block--banner")) == 1
+
+    assert Floki.find(html, ".block--banner > td") |> Floki.attribute("background") == [
+             "https://example.com/header.png"
+           ]
+
+    assert Floki.find(html, ".block--banner h1") |> Floki.text() =~ "Das Gute"
+
+    assert Floki.find(html, ".block--banner h1") |> Floki.attribute("style") |> hd() =~
+             "color:#ffffff"
+
+    assert Floki.find(html, ".block--banner > td") |> Floki.attribute("style") |> hd() =~
+             "padding-top:0"
+
+    assert Floki.find(html, ".block--heading h2") |> Floki.text() == "Weitere Informationen"
+    assert output.html_body =~ "v:fill"
+    assert output.html_body =~ "#102044"
+    assert output.html_body =~ "Sehr geehrter Herr Beispiel,"
+    assert Renderer.html_to_text(output.html_body) =~ "Das Gute"
+    assert Floki.find(html, "a") |> Floki.attribute("href") == ["#unsubscribe-preview-link"]
+
+    for url <- [
+          nil,
+          "",
+          "javascript:alert(1)",
+          "https://example.com/x');color:red",
+          "https://example.com/x\"foo"
+        ] do
+      template = %{
+        input.template
+        | assigns: Map.put(input.template.assigns, "header_image_url", url)
+      }
+
+      regular = Renderer.render_preview(%{input | template: template})
+      assert regular.valid?
+      refute regular.html_body =~ "block--banner"
+      assert regular.html_body =~ "Das Gute"
+    end
+
+    [_heading | other_blocks] = input.json_body["blocks"]
+    later_heading = Renderer.render_preview(%{input | json_body: %{"blocks" => other_blocks}})
+    assert later_heading.valid?
+    refute later_heading.html_body =~ "block--banner"
+  end
+
   test "renders the subject and text body, interpolating contact + unsubscribe_link" do
     r = %Input{
       type: :text,

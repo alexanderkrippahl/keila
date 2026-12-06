@@ -67,13 +67,38 @@ defmodule KeilaWeb.TemplateEditLive do
   defp render_preview(%Template{type: :hybrid} = template, assigns) do
     template = %{template | styles: StyleTemplate.to_css(assigns.style_template)}
 
-    %Renderer.Input{
+    input = %Renderer.Input{
       type: :markdown,
       subject: "",
       text_body: @default_markdown_body,
       template: template,
       assigns: %{"campaign" => %{"subject" => template.name}}
     }
+
+    input =
+      if HybridTemplate.header_image_url(template.assigns) do
+        %{
+          input
+          | type: :block,
+            json_body: %{
+              "blocks" => [
+                %{
+                  "type" => "header",
+                  "data" => %{
+                    "text" =>
+                      Phoenix.HTML.html_escape(template.name) |> Phoenix.HTML.safe_to_string(),
+                    "level" => 1
+                  }
+                },
+                %{"type" => "markdown", "data" => Earmark.as_html!(@default_markdown_body)}
+              ]
+            }
+        }
+      else
+        input
+      end
+
+    input
     |> Renderer.render_preview()
     |> preview_html()
   end

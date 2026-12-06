@@ -35,6 +35,21 @@
         {text_input(f, :name, class: "text-black")}
       <% end %>
 
+      {label(f, :assigns, gettext("Heading background image (optional)"),
+        for: "template_header_image_url"
+      )}
+      {url_input(f, :assigns,
+        value: (get_field(@changeset, :assigns) || %{})["header_image_url"],
+        name: "template[assigns][header_image_url]",
+        id: "template_header_image_url",
+        class: "text-black"
+      )}
+      <p class="text-xs">
+        {gettext(
+          "In the visual editor, start with a heading. The preview and email display it over this image. Leave empty for a regular heading."
+        )}
+      </p>
+
       <%= label(f, :assigns, name: "template[assigns][signature]") do %>
         {gettext("Signature")}<br />
         <div class="text-xs">

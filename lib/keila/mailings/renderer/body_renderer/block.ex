@@ -23,6 +23,7 @@ defmodule Keila.Mailings.Renderer.BodyRenderer.Block do
     assigns =
       assigns
       |> Map.put("body_blocks", body_blocks)
+      |> Map.put("header_image_url", HybridTemplate.header_image_url(assigns))
       |> Map.put("embedded_css", embedded_css)
       |> Map.put("html_body_class", "keila--block-campaign")
 
