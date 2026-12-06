@@ -1,6 +1,25 @@
 defmodule KeilaWeb.ApiSegmentControllerTest do
   use KeilaWeb.ApiCase
 
+  test "manual list filters cannot be replaced and referenced lists cannot be deleted", %{
+    authorized_conn: conn,
+    project: p
+  } do
+    {:ok, list} = Keila.Contacts.Lists.create(p.id, %{"name" => "Manual"})
+
+    result =
+      patch_json(conn, Routes.api_segment_path(conn, :update, list.id), %{
+        "data" => %{"filter" => %{}}
+      })
+
+    assert json_response(result, 400)
+    assert Keila.Contacts.Lists.counts(Keila.Contacts.Lists.get(p.id, list.id)).recipients == 0
+    campaign = insert!(:mailings_campaign, project_id: p.id, segment_id: list.id)
+    result = delete(conn, Routes.api_segment_path(conn, :delete, list.id))
+    assert json_response(result, 409)
+    assert Keila.Mailings.get_campaign(campaign.id).segment_id == list.id
+  end
+
   describe "GET /api/v1/segments" do
     @tag :api_segment_controller
     test "lists segments", %{authorized_conn: conn, project: project} do

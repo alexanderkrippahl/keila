@@ -131,13 +131,14 @@
         </template>
 
         <div class="form-row">
-          {label(f, :segment_id, gettext("Segment"))}
+          {label(f, :segment_id, gettext("Segment or list"))}
 
           <%= with_validation(f, :segment_id) do %>
             {select(
               f,
               :segment_id,
-              [{gettext("All Contacts"), nil}] ++ Enum.map(@segments, &{&1.name, &1.id}),
+              [{gettext("All Contacts"), nil}] ++
+                Enum.map(@segments, &{recipient_group_name(&1), &1.id}),
               class: "text-black"
             )}
           <% end %>

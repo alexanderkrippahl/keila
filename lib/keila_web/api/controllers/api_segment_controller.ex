@@ -95,10 +95,15 @@ defmodule KeilaWeb.ApiSegmentController do
 
   @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, %{id: id}) do
-    Contacts.delete_project_segments(project_id(conn), [id])
+    case Contacts.delete_project_segments(project_id(conn), [id]) do
+      :ok ->
+        send_resp(conn, :no_content, "")
 
-    conn
-    |> send_resp(:no_content, "")
+      {:error, :list_in_use} ->
+        conn
+        |> put_status(:conflict)
+        |> json(%{error: "This list is used by a campaign and cannot be deleted."})
+    end
   end
 
   defp project_id(conn), do: conn.assigns.current_project.id

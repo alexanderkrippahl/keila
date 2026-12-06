@@ -149,6 +149,15 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/templates/:id/clone", TemplateController, :post_clone
     delete "/projects/:project_id/templates", TemplateController, :delete
 
+    get "/projects/:project_id/lists", ListController, :index
+    post "/projects/:project_id/lists", ListController, :create
+    get "/projects/:project_id/lists/:id", ListController, :show
+    put "/projects/:project_id/lists/:id", ListController, :rename
+    post "/projects/:project_id/lists/:id/add", ListController, :add
+    post "/projects/:project_id/lists/:id/remove", ListController, :remove
+    get "/projects/:project_id/lists/:id/delete", ListController, :delete_confirmation
+    delete "/projects/:project_id/lists/:id", ListController, :delete
+
     get "/projects/:project_id/segments", SegmentController, :index
     get "/projects/:project_id/segments/new", SegmentController, :new
     post "/projects/:project_id/segments", SegmentController, :create

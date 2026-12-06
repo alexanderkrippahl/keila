@@ -1,0 +1,164 @@
+<div class="container py-8 flex flex-col gap-6">
+  <div class="flex flex-wrap gap-4 items-center">
+    <h1 class="text-3xl flex-grow">{@list.name}</h1>
+    <a class="button button--text" href={Routes.list_path(@conn, :index, @current_project.id)}>
+      {gettext("All lists")}
+    </a>
+  </div>
+  <p>
+    {gettext("%{members} members · %{recipients} active recipients",
+      members: @counts.members,
+      recipients: @counts.recipients
+    )}
+  </p>
+  <p>
+    {gettext(
+      "List membership does not change delivery permissions. Unsubscribed, Ausgetreten and Blacklist contacts remain excluded from delivery."
+    )}
+  </p>
+  <details class="card bg-gray-800" open={@changeset.action != nil}>
+    <summary class="cursor-pointer">{gettext("List settings")}</summary>
+    <.form
+      :let={f}
+      for={@changeset}
+      as={:list}
+      id="rename-list"
+      method="put"
+      action={Routes.list_path(@conn, :rename, @current_project.id, @list.id)}
+      class="flex flex-wrap gap-4 items-end mt-4"
+    >
+      <div class="form-row flex-grow">
+        {label(f, :name, gettext("List name"))}
+        <%= with_validation(f, :name) do %>
+          {text_input(f, :name, required: true, maxlength: 120, class: "text-black w-full")}
+        <% end %>
+      </div>
+      <button class="button">{gettext("Save")}</button>
+      <a
+        class="button button--text"
+        href={Routes.list_path(@conn, :delete_confirmation, @current_project.id, @list.id)}
+      >
+        {gettext("Delete list")}
+      </a>
+    </.form>
+  </details>
+  <nav class="flex flex-wrap gap-3" aria-label={gettext("List members")}>
+    <a
+      class={"button" <> if(@mode == "members", do: " button--cta", else: "")}
+      href={Routes.list_path(@conn, :show, @current_project.id, @list.id)}
+      aria-current={if @mode == "members", do: "page"}
+    >
+      {gettext("List members")}
+    </a>
+    <a
+      class={"button" <> if(@mode == "add", do: " button--cta", else: "")}
+      href={Routes.list_path(@conn, :show, @current_project.id, @list.id, mode: "add")}
+      aria-current={if @mode == "add", do: "page"}
+    >
+      {gettext("Add contacts")}
+    </a>
+  </nav>
+  <.form
+    for={@conn}
+    method="get"
+    action={Routes.list_path(@conn, :show, @current_project.id, @list.id)}
+    class="flex flex-wrap gap-3 items-end"
+  >
+    <input type="hidden" name="mode" value={@mode} />
+    <div class="form-row flex-grow">
+      <label for="list-search">{gettext("Search by name or email")}</label>
+      <input
+        id="list-search"
+        name="search"
+        type="search"
+        value={@search}
+        maxlength="200"
+        class="text-black w-full"
+      />
+    </div>
+    <button class="button">{gettext("Search")}</button>
+  </.form>
+  <.form
+    for={@conn}
+    id="list-members"
+    method="post"
+    action={
+      Routes.list_path(
+        @conn,
+        if(@mode == "add", do: :add, else: :remove),
+        @current_project.id,
+        @list.id
+      )
+    }
+    class="card bg-gray-800"
+    x-data="{all: false}"
+  >
+    <input type="hidden" name="selection[search]" value={@search} />
+    <%= if @contacts.data == [] do %>
+      <p>{gettext("No contacts found.")}</p>
+    <% else %>
+      <label class="flex gap-2 items-center mb-4">
+        <input type="checkbox" x-model="all" />
+        <span>{gettext("Select all contacts on this page")}</span>
+      </label>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr>
+              <th class="p-2"><span class="sr-only">{gettext("Select")}</span></th>
+              <th class="p-2">{gettext("Name")}</th>
+              <th class="p-2">{gettext("Email")}</th>
+              <th class="p-2">{gettext("Delivery status")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <%= for contact <- @contacts.data do %>
+              <tr>
+                <td class="p-2">
+                  <input
+                    type="checkbox"
+                    name="selection[ids][]"
+                    value={contact.id}
+                    x-bind:checked="all"
+                    aria-label={gettext("Select %{email}", email: contact.email)}
+                  />
+                </td>
+                <td class="p-2">{Keila.Contacts.display_name(contact) || "—"}</td>
+                <td class="p-2">
+                  <a
+                    class="underline"
+                    href={Routes.contact_path(@conn, :edit, @current_project.id, contact.id)}
+                  >
+                    {contact.email}
+                  </a>
+                </td>
+                <td class="p-2">{delivery_label(contact, @blocked_ids)}</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <button class="button button--cta mt-4">
+        {if @mode == "add",
+          do: gettext("Add selected contacts"),
+          else: gettext("Remove selected contacts")}
+      </button>
+    <% end %>
+  </.form>
+  <%= if @contacts.page_count > 1 do %>
+    <div class="flex gap-3 justify-center">
+      <.pagination_nav
+        pagination={@contacts}
+        href={
+          fn n ->
+            Routes.list_path(@conn, :show, @current_project.id, @list.id,
+              mode: @mode,
+              search: @search,
+              page: n + 1
+            )
+          end
+        }
+      />
+    </div>
+  <% end %>
+</div>

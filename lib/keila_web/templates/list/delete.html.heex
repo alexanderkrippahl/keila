@@ -1,0 +1,19 @@
+<div class="container py-8 flex flex-col gap-6 max-w-xl">
+  <h1 class="text-3xl">{gettext("Delete list")}: {@list.name}</h1>
+  <p>
+    {gettext(
+      "Only the list will be deleted. Its contacts and their delivery permissions will be kept."
+    )}
+  </p>
+  <.form
+    for={@conn}
+    method="delete"
+    action={Routes.list_path(@conn, :delete, @current_project.id, @list.id)}
+    class="flex gap-4"
+  >
+    <button class="button button--cta">{gettext("Delete list")}</button>
+    <a class="button" href={Routes.list_path(@conn, :show, @current_project.id, @list.id)}>
+      {gettext("Cancel")}
+    </a>
+  </.form>
+</div>

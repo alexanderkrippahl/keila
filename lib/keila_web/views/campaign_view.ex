@@ -3,6 +3,9 @@ defmodule KeilaWeb.CampaignView do
   require Keila
   import Ecto.Changeset, only: [get_field: 2]
 
+  def recipient_group_name(%{kind: :manual, name: name}), do: gettext("List: %{name}", name: name)
+  def recipient_group_name(segment), do: segment.name
+
   def attachment_size(bytes) when bytes >= 1_000_000,
     do: "#{Float.round(bytes / 1_000_000, 2)} MB"
 

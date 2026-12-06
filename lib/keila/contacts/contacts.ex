@@ -514,25 +514,56 @@ defmodule Keila.Contacts do
   @doc """
   Deletes the specified Segment.
 
-  This function is idempotent and always returns **:ok**
+  This function is idempotent. Manual lists used by campaigns cannot be deleted.
   """
-  @spec delete_segment(Segment.id()) :: :ok
+  @spec delete_segment(Segment.id()) :: :ok | {:error, :list_in_use}
   def delete_segment(id) when is_id(id) do
-    from(s in Segment, where: s.id == ^id) |> Repo.delete_all()
+    case get_segment(id) do
+      nil ->
+        :ok
 
-    :ok
+      %Segment{kind: :dynamic} ->
+        from(s in Segment, where: s.id == ^id) |> Repo.delete_all()
+        :ok
+
+      segment ->
+        delete_project_segments(segment.project_id, [id])
+    end
   end
 
   @doc """
   Deletes the specified Segments within the context of the given Project.
 
-  This function is idempotent and always returns **:ok**
+  This function is idempotent. A referenced manual list prevents the entire batch deletion.
   """
-  @spec delete_project_segments(Project.id(), [Segment.id()]) :: :ok
+  @spec delete_project_segments(Project.id(), [Segment.id()]) :: :ok | {:error, :list_in_use}
   def delete_project_segments(project_id, ids) when is_id(project_id) do
-    from(s in Segment, where: s.id in ^ids and s.project_id == ^project_id) |> Repo.delete_all()
+    result =
+      Repo.transaction(fn ->
+        segments =
+          Repo.all(
+            from s in Segment,
+              where: s.id in ^ids and s.project_id == ^project_id,
+              order_by: s.id,
+              lock: "FOR UPDATE"
+          )
 
-    :ok
+        manual_ids = for s <- segments, s.kind == :manual, do: s.id
+
+        if manual_ids != [] and
+             Repo.exists?(from c in Keila.Mailings.Campaign, where: c.segment_id in ^manual_ids),
+           do: Repo.rollback(:list_in_use)
+
+        from(s in Segment, where: s.id in ^ids and s.project_id == ^project_id)
+        |> Repo.delete_all()
+
+        :ok
+      end)
+
+    case result do
+      {:ok, :ok} -> :ok
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   @doc """

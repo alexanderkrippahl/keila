@@ -1,0 +1,43 @@
+<div class="container py-8 flex flex-col gap-6">
+  <h1 class="text-3xl">{gettext("Lists")}</h1>
+  <p>
+    {gettext(
+      "Create named lists and choose their members manually. Lists can be selected when sending a campaign."
+    )}
+  </p>
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:list}
+    id="new-list"
+    action={Routes.list_path(@conn, :create, @current_project.id)}
+    class="card bg-gray-800 flex flex-col sm:flex-row gap-4 sm:items-end"
+  >
+    <div class="form-row flex-grow">
+      {label(f, :name, gettext("List name"))}
+      <%= with_validation(f, :name) do %>
+        {text_input(f, :name, required: true, maxlength: 120, class: "text-black w-full")}
+      <% end %>
+    </div>
+    <button class="button button--cta">{gettext("Create list")}</button>
+  </.form>
+  <%= if @lists == [] do %>
+    <p>{gettext("No lists yet. Create your first list above.")}</p>
+  <% end %>
+  <div class="grid gap-4 md:grid-cols-2">
+    <%= for list <- @lists do %>
+      <div class="card bg-gray-800 flex flex-col gap-3">
+        <h2 class="text-2xl">{list.name}</h2>
+        <p>
+          {gettext("%{members} members · %{recipients} active recipients",
+            members: @counts[list.id].members,
+            recipients: @counts[list.id].recipients
+          )}
+        </p>
+        <a class="button" href={Routes.list_path(@conn, :show, @current_project.id, list.id)}>
+          {gettext("Manage members")}
+        </a>
+      </div>
+    <% end %>
+  </div>
+</div>

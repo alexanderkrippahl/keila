@@ -88,6 +88,9 @@
               indent: 1
             )}
           <% end %>
+          {menu_link(@conn, :list, :index, [@current_project.id], gettext("Lists"),
+            icon: :collection
+          )}
           {menu_link(@conn, :segment, :index, [@current_project.id], gettext("Segments"),
             icon: :filter,
             exclude: [{:form, :new, [@current_project.id]}]

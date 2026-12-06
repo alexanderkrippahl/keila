@@ -8,7 +8,9 @@ defmodule KeilaWeb.SegmentController do
 
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
-    segments = Contacts.get_project_segments(current_project(conn).id)
+    segments =
+      Contacts.get_project_segments(current_project(conn).id)
+      |> Enum.filter(&(&1.kind == :dynamic))
 
     conn
     |> assign(:segments, segments)
@@ -32,6 +34,12 @@ defmodule KeilaWeb.SegmentController do
   end
 
   @spec edit(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def edit(%{assigns: %{segment: %{kind: :manual}}} = conn, _params) do
+    redirect(conn,
+      to: Routes.list_path(conn, :show, current_project(conn).id, conn.assigns.segment.id)
+    )
+  end
+
   def edit(conn, _params) do
     live_render(conn, KeilaWeb.SegmentEditLive,
       session: %{
@@ -54,7 +62,18 @@ defmodule KeilaWeb.SegmentController do
         render_delete_confirmation(conn, ids)
 
       _ ->
-        :ok = Contacts.delete_project_segments(current_project(conn).id, ids)
+        conn =
+          case Contacts.delete_project_segments(current_project(conn).id, ids) do
+            :ok ->
+              conn
+
+            {:error, :list_in_use} ->
+              put_flash(
+                conn,
+                :error,
+                gettext("This list is used by a campaign and cannot be deleted.")
+              )
+          end
 
         redirect(conn, to: Routes.segment_path(conn, :index, current_project(conn).id))
     end

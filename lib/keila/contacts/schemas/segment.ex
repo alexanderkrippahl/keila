@@ -4,6 +4,7 @@ defmodule Keila.Contacts.Segment do
   schema "contacts_segments" do
     belongs_to(:project, Keila.Projects.Project, type: Keila.Projects.Project.Id)
     field(:name, :string)
+    field(:kind, Ecto.Enum, values: [:dynamic, :manual], default: :dynamic)
 
     field(:filter, :map)
 
@@ -19,12 +20,31 @@ defmodule Keila.Contacts.Segment do
   end
 
   @spec update_changeset(t(), Changeset.data()) :: Changeset.t(t())
+  def update_changeset(struct = %__MODULE__{kind: :manual}, params) do
+    changeset = manual_changeset(struct, params) |> cast(params, [:filter])
+
+    if get_field(changeset, :filter) == struct.filter,
+      do: changeset,
+      else: add_error(changeset, :filter, "Manage list membership on the Lists page.")
+  end
+
   def update_changeset(struct, params) do
     struct
     |> cast(params, [:name, :filter])
     |> validate_required(:name)
     |> ensure_filter_not_empty()
     |> validate_filter()
+  end
+
+  def manual_changeset(struct, params) do
+    struct
+    |> cast(params, [:name])
+    |> update_change(:name, fn value ->
+      if is_binary(value), do: String.trim(value), else: value
+    end)
+    |> validate_required(:name)
+    |> validate_length(:name, max: 120)
+    |> unique_constraint(:name, name: :contacts_manual_lists_name_index)
   end
 
   defp validate_filter(changeset) do

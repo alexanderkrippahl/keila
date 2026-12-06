@@ -3941,3 +3941,160 @@ msgstr ""
 #: lib/keila_web/templates/contact/_lodge_profile.html.heex
 msgid "Checked: Yes. Unchecked: No."
 msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Lists"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Segment or list"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "List: %{name}"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "This list is used by a campaign and cannot be deleted."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Create named lists and choose their members manually. Lists can be selected when sending a campaign."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "List name"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Create list"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "No lists yet. Create your first list above."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "%{members} members · %{recipients} active recipients"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Manage members"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "All lists"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "List membership does not change delivery permissions. Unsubscribed, Ausgetreten and Blacklist contacts remain excluded from delivery."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "List settings"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Delete list"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "List members"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Add contacts"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Search by name or email"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "No contacts found."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Select all contacts on this page"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Select"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Delivery status"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Select %{email}"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Add selected contacts"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Remove selected contacts"
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Only the list will be deleted. Its contacts and their delivery permissions will be kept."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Selected contacts added to the list."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Selected contacts removed from the list."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Select existing contacts from this project. Nothing was changed."
+msgstr ""
+
+
+#: lib/keila_web/templates/list/index.html.heex
+msgid "Communication blocked"
+msgstr ""
+
+#: lib/keila_web/views/list_view.ex
+msgid "Active"
+msgstr ""
+
+#: lib/keila_web/views/list_view.ex
+msgid "Unsubscribed"
+msgstr ""
+
+#: lib/keila_web/views/list_view.ex
+msgid "Unreachable"
+msgstr ""
