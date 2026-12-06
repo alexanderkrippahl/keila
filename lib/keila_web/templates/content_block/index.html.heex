@@ -1,0 +1,59 @@
+<div class="container py-8 flex flex-col gap-6">
+  <h1 class="text-3xl">Inhaltsblöcke</h1>
+  <p>
+    Fußzeile, Signatur oder Kontaktdaten einmal pflegen und in mehreren Mails verwenden.
+    Änderungen gelten für noch nicht versendete Kampagnen. Bereits versendete Mails behalten ihren Stand.
+  </p>
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:block}
+    id="new-content-block"
+    action={Routes.content_block_path(@conn, :create, @current_project.id)}
+    class="card bg-gray-800 flex flex-col sm:flex-row gap-4 sm:items-end"
+  >
+    <div class="form-row flex-grow">
+      {label(f, :name, "Name")}
+      <%= with_validation(f, :name) do %>
+        {text_input(f, :name,
+          required: true,
+          maxlength: 100,
+          class: "text-black w-full",
+          placeholder: "Fußzeile der Loge"
+        )}
+      <% end %>
+    </div>
+    <div class="form-row flex-grow">
+      {label(f, :key, "Platzhalter-Kürzel")}
+      <%= with_validation(f, :key) do %>
+        {text_input(f, :key,
+          required: true,
+          maxlength: 50,
+          pattern: "[a-z][a-z0-9_]*",
+          class: "text-black w-full",
+          placeholder: "footer"
+        )}
+      <% end %>
+      <p class="text-xs text-gray-400">
+        Kleinbuchstaben, Zahlen und Unterstriche. Bleibt nach dem Anlegen unverändert.
+      </p>
+    </div>
+    <button class="button button--cta">Inhaltsblock anlegen</button>
+  </.form>
+  <p :if={@blocks == []}>Noch keine Inhaltsblöcke angelegt.</p>
+  <div class="grid gap-4 md:grid-cols-2">
+    <div :for={block <- @blocks} class="card bg-gray-800 flex flex-col gap-3">
+      <h2 class="text-2xl">{block.name}</h2>
+      <code class="text-green-300">{"{{ blocks." <> block.key <> " }}"}</code>
+      <p class="text-sm text-gray-400">
+        Zuletzt geändert: {local_datetime_tag(block.updated_at)}
+      </p>
+      <a
+        class="button"
+        href={Routes.content_block_path(@conn, :edit, @current_project.id, block.id)}
+      >
+        Zentral bearbeiten
+      </a>
+    </div>
+  </div>
+</div>

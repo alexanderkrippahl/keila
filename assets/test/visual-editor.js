@@ -6,12 +6,21 @@ import template from '../../priv/email_templates/licht-am-stein-guest.mjml?raw'
 const area=document.querySelector('#editor')
 const initial=area.innerHTML
 let instance, saved, acknowledged
+let globalBlocks=[{id:'test-footer',key:'footer',name:'Logen-Fußzeile',fragment:'<mj-section background-color="#ffffff"><mj-column><mj-text>Globaler Footer – Stand eins</mj-text></mj-column></mj-section>'}]
+area.dataset.globalBlocksEnabled='true'
+area.dataset.globalBlocksUrl='/test-content-blocks'
+document.querySelector('#update-global-block').onclick=()=>{
+  globalBlocks=[{...globalBlocks[0],fragment:globalBlocks[0].fragment.replace('Stand eins','Stand zwei')}]
+  document.querySelector('#global-update-result').textContent='Zentral geändert: Stand zwei'
+}
 function open(data) {
   instance?.destroy()
   area.innerHTML=initial
   area.querySelector('[data-visual-mjml]').value=data?.mjml_body||template
   area.querySelector('[data-visual-project]').value=data?.json_body||'{}'
+  const blocks=document.createElement('textarea');blocks.hidden=true;blocks.dataset.globalBlocks='';blocks.value=JSON.stringify(globalBlocks);area.append(blocks)
   instance=new VisualEditor(area,{pushEvent(name,params,callback){
+    if(name==='refresh-global-blocks') return setTimeout(()=>callback({ok:true,blocks:structuredClone(globalBlocks)}),100)
     setTimeout(()=>{acknowledged=structuredClone(params);callback({ok:true})},100)
   }})
 }

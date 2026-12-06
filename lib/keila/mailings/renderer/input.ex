@@ -38,5 +38,6 @@ defmodule Keila.Mailings.Renderer.Input do
             contact: nil,
             recipient_email: nil,
             recipient_name: nil,
-            assigns: %{}
+            assigns: %{},
+            content_blocks: %{}
 end

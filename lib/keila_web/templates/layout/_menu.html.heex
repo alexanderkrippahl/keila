@@ -110,6 +110,9 @@
             icon: :color_swatch,
             exclude: [{:template, :new, [@current_project.id]}]
           )}
+          {menu_link(@conn, :content_block, :index, [@current_project.id], "Inhaltsblöcke",
+            icon: :collection
+          )}
           <%= if String.starts_with?(@conn.request_path, Routes.template_path(@conn, :index, @current_project.id)) do %>
             {menu_link(
               @conn,

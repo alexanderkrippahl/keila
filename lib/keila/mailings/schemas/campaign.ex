@@ -33,6 +33,7 @@ defmodule Keila.Mailings.Campaign do
     field :json_body, :map
     field :mjml_body, :string
     field :mjml_content, :map
+    field :content_blocks_snapshot, :map
     field :preview_text, :string
     field :data, Keila.Repo.JsonField
 

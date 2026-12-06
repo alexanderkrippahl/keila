@@ -66,7 +66,8 @@ defmodule Keila.Mailings.CampaignRenderer do
       template: campaign.template,
       contact: contact,
       recipient_email: contact && contact.email,
-      assigns: assigns
+      assigns: assigns,
+      content_blocks: Keila.Templates.ContentBlocks.for_campaign(campaign)
     }
   end
 

@@ -113,6 +113,7 @@ defmodule KeilaWeb.TemplateEditLive do
       type: type,
       subject: "",
       text_body: template.text_body,
+      content_blocks: Keila.Templates.ContentBlocks.content_map(template.project_id),
       template: template,
       assigns: %{"campaign" => %{"subject" => template.name}}
     }

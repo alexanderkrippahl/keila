@@ -37,18 +37,21 @@ export default class ContentPanel {
   }
 
   select(selected) {
-    const component = selected?.closestType("mj-button") || selected
+    const component = selected?.closestType("keila-global-block") || selected?.closestType("mj-button") || selected
     const type = component?.get("type")
-    const kind = type === "mj-button" ? "button" : type === "link" ? "link" :
+    const kind = type === "keila-global-block" ? "global" : type === "mj-button" ? "button" : type === "link" ? "link" :
       type === "mj-image" ? "image" : type === "mj-hero" ? "hero" : "text"
     const changed = component !== this.component
     this.component = component
     this.el.parentElement.dataset.contentKind = kind
-    const titles = {button: "Button bearbeiten", link: "Link bearbeiten", image: "Bild bearbeiten", hero: "Kopfbild bearbeiten", text: "Inhalt bearbeiten"}
+    const titles = {global: "Globaler Inhaltsblock", button: "Button bearbeiten", link: "Link bearbeiten", image: "Bild bearbeiten", hero: "Kopfbild bearbeiten", text: "Inhalt bearbeiten"}
     this.visual.el.querySelector("[data-selection]").textContent = component ? titles[kind] : "Element auswählen"
     if (kind !== this.kind || changed) {
       this.kind = kind
-      this.el.innerHTML = kind === "button" || kind === "link" ? `
+      this.el.innerHTML = kind === "global" ? `
+        <p data-global-name></p><p>Dieser Inhalt wird zentral gepflegt. Änderungen gelten für alle noch nicht versendeten Mails, die ihn verwenden.</p>
+        <a class="button button--cta" data-edit-global target="_blank" rel="noopener">Zentral bearbeiten</a>
+        <button type="button" class="button" data-action="refresh-blocks">Aktualisieren</button>` : kind === "button" || kind === "link" ? `
         <label>${kind === "button" ? "Button-Text" : "Link-Text"}<input type="text" data-content-field="text" autocomplete="off"></label>
         <label>Zieladresse<input type="text" data-content-field="href" placeholder="https://lichtamstein.de" autocomplete="off" spellcheck="false"></label>
         <p>Webadresse, mailto: oder tel:. Änderungen erscheinen direkt in der Mail.</p>
@@ -61,6 +64,13 @@ export default class ContentPanel {
         <p>Titel doppelklicken, um den Text zu bearbeiten.</p>` : `
         <p>${component ? "Text doppelklicken, um direkt in der Mail zu schreiben. Einen Link anklicken, um seine Zieladresse zu ändern." : "Wähle einen Text, Button oder ein Bild in der Mail aus. Hier erscheinen die passenden Einstellungen."}</p>
         <p>Mit „Layout gestalten“ kannst du Bausteine hinzufügen, verschieben und gestalten.</p>`
+    }
+    if (kind === "global") {
+      const block = this.visual.globals.blocks.find(block => block.key === component.getAttributes()["data-keila-block"])
+      this.el.querySelector("[data-global-name]").textContent = block?.name || "Block nicht gefunden"
+      const link = this.el.querySelector("[data-edit-global]")
+      link.hidden = !block
+      if (block) link.href = this.visual.el.dataset.globalBlocksUrl + "/" + encodeURIComponent(block.id)
     }
     this.refresh()
   }

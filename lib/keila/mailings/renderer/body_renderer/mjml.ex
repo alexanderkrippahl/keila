@@ -25,16 +25,25 @@ defmodule Keila.Mailings.Renderer.BodyRenderer.Mjml do
     hash = input_hash(input)
 
     Keila.Mailings.Renderer.LiquidCache.get(hash, fn ->
-      input
-      |> merge_mjml()
-      |> remove_code_blocks()
-      |> Keila.Mailings.Renderer.LiquidRenderer.parse_liquid()
+      with {:ok, source} <-
+             Keila.Templates.ContentBlocks.expand(merge_mjml(input), input.content_blocks) do
+        source |> remove_code_blocks() |> Keila.Mailings.Renderer.LiquidRenderer.parse_liquid()
+      end
     end)
   end
 
-  defp input_hash(%Input{mjml_body: mjml_body, mjml_content: mjml_content, template: template}) do
+  defp input_hash(%Input{
+         mjml_body: mjml_body,
+         mjml_content: mjml_content,
+         template: template,
+         content_blocks: blocks
+       }) do
     template_fields = if template, do: Map.take(template, [:id, :updated_at, :name, :mjml_body])
-    :crypto.hash(:sha256, :erlang.term_to_binary({mjml_body, mjml_content, template_fields}))
+
+    :crypto.hash(
+      :sha256,
+      :erlang.term_to_binary({mjml_body, mjml_content, template_fields, blocks})
+    )
   end
 
   defp merge_mjml(%Input{mjml_body: mjml_body, template: template, mjml_content: mjml_content}) do

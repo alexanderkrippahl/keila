@@ -65,6 +65,7 @@ defmodule KeilaWeb.EmailEditorLiveComponent do
       |> assign_new(:body_placeholder, fn -> nil end)
       |> assign_new(:preprocess_preview, fn -> &Function.identity/1 end)
       |> assign_new(:help, fn -> [] end)
+      |> put_global_blocks()
       |> fetch_template()
       |> put_preview()
 
@@ -117,6 +118,19 @@ defmodule KeilaWeb.EmailEditorLiveComponent do
   defp send_change(socket, params) do
     socket.assigns.on_update.(params)
     {:noreply, socket}
+  end
+
+  defp put_global_blocks(socket) do
+    enabled =
+      socket.assigns.config.visual_editor &&
+        match?(%Keila.Mailings.Campaign{}, socket.assigns.form.source.data)
+
+    blocks =
+      if enabled,
+        do: Keila.Templates.ContentBlocks.editor_data(socket.assigns.project_id),
+        else: []
+
+    assign(socket, global_blocks: blocks, global_blocks_enabled: enabled)
   end
 
   defp current_content(socket) do

@@ -40,6 +40,8 @@
 .keila-visual-editor[data-mode=content] .gjs-toolbar {display:none}
 .visual-content-controls {margin-bottom:20px}
 .visual-inspector[data-content-kind=button] [data-traits],.visual-inspector[data-content-kind=link] [data-traits] {display:none}
+.visual-inspector[data-content-kind=global] [data-traits],.visual-inspector[data-content-kind=global] [data-styles] {display:none}
+.visual-content-controls a.button {display:inline-block}
 .visual-content-controls label {display:block;font-size:13px;font-weight:600;margin:0 0 16px}
 .visual-content-controls input {display:block;box-sizing:border-box;width:100%;margin-top:7px;padding:9px 10px;background:#111827;color:#f9fafb;border:1px solid #6b7280;border-radius:4px;font:400 14px/1.4 system-ui}
 .visual-content-controls input:focus {outline:2px solid #10b981;outline-offset:1px}

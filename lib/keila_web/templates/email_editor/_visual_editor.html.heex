@@ -4,9 +4,12 @@
   phx-hook="VisualEditor"
   phx-update="ignore"
   data-mode="content"
+  data-global-blocks-enabled={to_string(@global_blocks_enabled)}
+  data-global-blocks-url={Routes.content_block_path(@socket, :index, @project_id)}
 >
   <textarea data-visual-mjml name={"#{@form.name}[mjml_body]"} class="hidden"><%= get_field(@form.source, :mjml_body) %></textarea>
   <textarea data-visual-project name={"#{@form.name}[json_body]"} class="hidden"><%= @json_body %></textarea>
+  <textarea data-global-blocks class="hidden"><%= Jason.encode!(@global_blocks) %></textarea>
   <div class="visual-toolbar">
     <div class="visual-mode-buttons">
       <button type="button" class="button" data-mode="content">Inhalte bearbeiten</button>
@@ -18,6 +21,14 @@
       <button type="button" class="button" data-action="desktop">Desktop</button>
       <button type="button" class="button" data-action="mobile">Mobil</button>
       <button type="button" class="button" data-action="image">Bild wählen</button>
+      <button
+        :if={@global_blocks_enabled}
+        type="button"
+        class="button"
+        data-action="refresh-blocks"
+      >
+        Blöcke aktualisieren
+      </button>
       <button type="button" class="button button--cta" data-action="preview">Vorschau</button>
     </div>
   </div>
@@ -26,6 +37,15 @@
     <aside class="visual-library">
       <h3>Bausteine</h3>
       <p>Ziehen oder anklicken</p>
+      <a
+        :if={@global_blocks_enabled}
+        href={Routes.content_block_path(@socket, :index, @project_id)}
+        target="_blank"
+        rel="noopener"
+        class="text-sm underline"
+      >
+        Inhaltsblöcke verwalten
+      </a>
       <div data-blocks></div>
     </aside>
     <div class="visual-paper">

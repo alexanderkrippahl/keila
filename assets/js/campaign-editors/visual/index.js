@@ -2,6 +2,7 @@ import grapesjs from "grapesjs"
 import mjmlModule from "grapesjs-mjml"
 import de from "grapesjs/locale/de.js"
 import ContentPanel from "./content-panel"
+import GlobalBlocks, {GLOBAL_BLOCK} from "./global-blocks"
 
 const mjmlPlugin = mjmlModule.default || mjmlModule
 const FORMAT = "keila-visual-v1"
@@ -31,6 +32,7 @@ export default class VisualEditor {
     this.abort = new AbortController()
     this.message("Editor wird geladen …")
     this.guardActions()
+    this.globals = new GlobalBlocks(this)
     try { this.init() } catch (error) { this.fail(error) }
   }
 
@@ -55,7 +57,7 @@ export default class VisualEditor {
         {id: "desktop", name: "Desktop", width: ""},
         {id: "mobile", name: "Mobil", width: "390px", widthMedia: "480px"}
       ]},
-      canvasCss: 'td{box-sizing:content-box} [data-gjs-type="mj-body"] > div {padding:0!important}',
+      canvasCss: 'td{box-sizing:content-box} [data-gjs-type="mj-body"] > div {padding:0!important} [data-gjs-type="keila-global-block"] * {pointer-events:none!important}',
       plugins: [editor => {
         mjmlPlugin(editor, {
           resetDevices: false, useCustomTheme: false, hideSelector: true, columnsPadding: ""
@@ -72,13 +74,16 @@ export default class VisualEditor {
               return attributes
           }
         }
+        this.globals.install(editor)
       }],
-      ...(stored.project ? {projectData: stored.project} : {components: this.mjmlInput.value})
+      ...(stored.project ? {projectData: stored.project} : {components: this.globals.prepare(this.mjmlInput.value)})
     })
     const editor = this.editor
     editor.on("load", () => {
       this.contentPanel = new ContentPanel(this)
       this.addBlocks()
+      this.globals.addBlocks()
+      this.globals.hydrate()
       this.addTextActions()
       this.setMode("content")
       editor.UndoManager.clear()
@@ -88,7 +93,8 @@ export default class VisualEditor {
       this.message("Text doppelklicken · Buttons und Bilder anklicken und rechts bearbeiten")
     })
     editor.on("update", () => this.changed())
-    editor.on("component:add", () => {
+    editor.on("component:add", component => {
+      if (!this.loading && component.get("type") === GLOBAL_BLOCK) this.globals.hydrate(component)
       if (!this.loading && this.mode === "content") this.applyLocks()
     })
     editor.on("component:selected", component => {
@@ -129,7 +135,7 @@ export default class VisualEditor {
       const content = block.get("content")
       const selected = editor.getSelected()
       const body = editor.getWrapper().findType("mj-body")[0]
-      const rootBlock = /^<mj-(section|hero)/.test(content)
+      const rootBlock = /^<mj-(section|hero|wrapper)/.test(content)
       const column = selected?.get("type") === "mj-column" ? selected : selected?.closestType("mj-column")
       const target = rootBlock ? body : column || body?.findType("mj-column")[0]
       if (target) editor.select(target.append(content)[0])
@@ -155,6 +161,10 @@ export default class VisualEditor {
 
   applyLocks(locked = this.mode === "content") {
     this.editor.UndoManager.skip(() => walk(this.editor.getWrapper(), component => {
+      if (component.closestType(GLOBAL_BLOCK)) {
+        component.set({editable: false, selectable: false, hoverable: false, draggable: false, droppable: false, removable: false, copyable: false}, {silent: true})
+        return
+      }
       if (!this.permissions.has(component)) {
         this.permissions.set(component, Object.fromEntries(
           ["draggable", "droppable", "removable", "copyable"].map(key => [key, component.get(key)])
@@ -179,8 +189,8 @@ export default class VisualEditor {
     // The content-mode locks are UI state, not part of the stored document.
     this.applyLocks(false)
     try {
-      const json = JSON.stringify({format: FORMAT, project: this.editor.getProjectData()})
-      const mjml = this.editor.runCommand("mjml-code")
+      const json = JSON.stringify({format: FORMAT, project: this.globals.projectData()})
+      const mjml = this.globals.exportMjml()
       this.projectInput.value = json
       this.mjmlInput.value = mjml
       return {json_body: json, mjml_body: mjml}
@@ -205,6 +215,7 @@ export default class VisualEditor {
         if (finishEditing) await view.disableEditing()
         else await view.syncContent()
       }
+      if (finishEditing) await this.globals.refresh()
       clearTimeout(this.timer)
       const params = this.serialize()
       const serialized = JSON.stringify(params)
@@ -262,6 +273,9 @@ export default class VisualEditor {
         this.editor.setDevice(action === "desktop" ? "Desktop" : "Mobil")
       } else if (action === "image") {
         this.chooseImage()
+      } else if (action === "refresh-blocks") {
+        await this.sync()
+        this.message("Globale Inhaltsblöcke sind aktuell.")
       } else if (action === "preview") {
         await this.sync()
         // This is Keila's actual Liquid/MRML server preview, not a second renderer.

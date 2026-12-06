@@ -141,6 +141,9 @@ defmodule KeilaWeb.Router do
     delete "/projects/:project_id/forms", FormController, :delete
 
     get "/projects/:project_id/templates", TemplateController, :index
+    get "/projects/:project_id/content-blocks", ContentBlockController, :index
+    post "/projects/:project_id/content-blocks", ContentBlockController, :create
+    get "/projects/:project_id/content-blocks/:id", ContentBlockController, :edit
     get "/projects/:project_id/templates/new", TemplateController, :new
     post "/projects/:project_id/templates/new", TemplateController, :post_new
     get "/projects/:project_id/templates/:id", TemplateController, :edit

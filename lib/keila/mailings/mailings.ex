@@ -612,9 +612,18 @@ defmodule Keila.Mailings do
   end
 
   defp do_deliver_campaign(campaign) do
+    snapshot =
+      case Keila.Templates.ContentBlocks.freeze(campaign) do
+        {:ok, snapshot} -> snapshot
+        {:error, reason} -> Repo.rollback(reason)
+      end
+
     {:ok, campaign} =
       campaign
-      |> change(sent_at: DateTime.truncate(DateTime.utc_now(), :second))
+      |> change(
+        sent_at: DateTime.truncate(DateTime.utc_now(), :second),
+        content_blocks_snapshot: snapshot
+      )
       |> Repo.update()
 
     segment_filter = if campaign.segment, do: campaign.segment.filter, else: %{}

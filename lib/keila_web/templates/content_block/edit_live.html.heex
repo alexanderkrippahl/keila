@@ -1,0 +1,57 @@
+<div x-data="{}" x-init="Hooks.RememberUnsaved.mounted.call({el: $el})">
+  <div class="container py-8 flex items-center justify-between gap-4">
+    <h1 class="text-3xl">Inhaltsblock bearbeiten</h1>
+    <div class="flex gap-4">
+      <a class="button" href={Routes.content_block_path(@socket, :index, @current_project.id)}>
+        Zur Übersicht
+      </a>
+      <button
+        class="button button--cta"
+        type="submit"
+        form="content-block"
+        @click="setUnsavedReminder(false)"
+      >
+        Zentral speichern
+      </button>
+    </div>
+  </div>
+  <div class="container flex flex-col gap-4">
+    <p>
+      Änderungen an diesem Block gelten für alle noch nicht versendeten Mails, die ihn verwenden.
+    </p>
+    <p :if={@saved} role="status" class="p-4 bg-green-900">
+      Inhaltsblock gespeichert. Verknüpfte Entwürfe verwenden den neuen Inhalt.
+    </p>
+    <.form
+      :let={f}
+      for={@changeset}
+      as={:block}
+      id="content-block"
+      phx-change="update"
+      phx-submit="save"
+      class="flex flex-col gap-4"
+    >
+      <div class="form-row">
+        {label(f, :name, "Name")}
+        <%= with_validation(f, :name) do %>
+          {text_input(f, :name, required: true, class: "text-black w-full")}
+        <% end %>
+      </div>
+      <p>Platzhalter: <code>{"{{ blocks." <> @block.key <> " }}"}</code></p>
+      <%= with_validation(f, :mjml_body) do %>
+        <span></span>
+      <% end %>
+      <.live_component
+        module={KeilaWeb.EmailEditorLiveComponent}
+        id="content-block-email"
+        form={f}
+        type={:mjml}
+        config={%Keila.Mailings.Email.EditorConfig{visual_editor: true}}
+        project_id={@current_project.id}
+        on_update={&send(self(), {:email_editor, &1})}
+      />
+    </.form>
+  </div>
+  {render(KeilaWeb.EmailEditorView, "_preview_dialog.html", assigns)}
+</div>
+{render(KeilaWeb.EmailEditorView, "_wysiwyg_dialogs.html", assigns)}

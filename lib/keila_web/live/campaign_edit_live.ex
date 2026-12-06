@@ -63,6 +63,11 @@ defmodule KeilaWeb.CampaignEditLive do
   end
 
   # One acknowledged update keeps the project document and the rendered MJML together.
+  def handle_event("refresh-global-blocks", _params, socket) do
+    blocks = Keila.Templates.ContentBlocks.editor_data(socket.assigns.current_project.id)
+    {:reply, %{ok: true, blocks: blocks}, socket}
+  end
+
   def handle_event("visual-editor-update", params, socket) do
     settings = Ecto.Changeset.get_field(socket.assigns.changeset, :settings)
 
